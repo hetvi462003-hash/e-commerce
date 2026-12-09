@@ -662,7 +662,7 @@ export default function AdminDashboard({ setActiveTab }) {
               </span>
             </div>
 
-            <form onSubmit={handleCreateCoupon} style={{ display: "grid", gridTemplateColumns: "1.1fr 0.85fr 0.7fr 0.7fr auto", gap: "0.45rem", marginBottom: "0.9rem" }}>
+            <form onSubmit={handleCreateCoupon} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(95px, 1fr))", gap: "0.45rem", marginBottom: "0.9rem" }}>
               <input
                 type="text"
                 placeholder="CODE (e.g. SAVE15)"
@@ -670,6 +670,16 @@ export default function AdminDashboard({ setActiveTab }) {
                 onChange={(e) => setNewCode(e.target.value.toUpperCase())}
                 style={{ padding: "0.5rem 0.65rem", borderRadius: "8px", border: "1px solid #CBD5E1", fontSize: "0.8rem", fontWeight: 700 }}
               />
+              <select
+                value={newVendorId}
+                onChange={(e) => setNewVendorId(e.target.value)}
+                style={{ padding: "0.5rem 0.5rem", borderRadius: "8px", border: "1px solid #CBD5E1", fontSize: "0.78rem", fontWeight: 600 }}
+              >
+                <option value="all">All Stores (Platform)</option>
+                {vendors.map((v) => (
+                  <option key={v.id} value={v.id}>{v.store_name}</option>
+                ))}
+              </select>
               <select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value)}
@@ -708,6 +718,7 @@ export default function AdminDashboard({ setActiveTab }) {
                   cursor: "pointer",
                   display: "inline-flex",
                   alignItems: "center",
+                  justifyContent: "center",
                   gap: "0.25rem"
                 }}
               >
@@ -736,6 +747,8 @@ export default function AdminDashboard({ setActiveTab }) {
                     <span style={{ color: "#64748B", marginLeft: "0.5rem", fontSize: "0.75rem" }}>
                       {c.discount_type === "percent" ? `${c.discount_value}% off` : `CI$${c.discount_value} off`}
                       {c.min_order > 0 ? ` (Min CI$${c.min_order})` : ""}
+                      {" • "}
+                      <strong style={{ color: "#7C3AED" }}>{c.vendor_name || "All Stores"}</strong>
                     </span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>

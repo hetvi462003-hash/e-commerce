@@ -58,9 +58,6 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
 
   // Calculate cart totals
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
-  const freeDeliveryThreshold = 50.0;
-  const qualifiesForFreeDelivery = subtotal >= freeDeliveryThreshold;
-  const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
 
   return (
     <div style={{ background: "#F8FAFC", minHeight: "85vh", padding: "2.5rem 0 5rem" }}>
