@@ -116,9 +116,31 @@ export const MarketplaceProvider = ({ children }) => {
   const [currency, setCurrency] = useState("KYD");
   const KYD_TO_USD_RATE = 1.20;
 
-  // Data States
-  const [vendors, setVendors] = useState(INITIAL_VENDORS);
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  // Data States (persisted in localStorage so registrations, approvals, & products survive /admin reloads)
+  const [vendors, setVendors] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cb_vendors_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return INITIAL_VENDORS;
+    } catch (e) {
+      return INITIAL_VENDORS;
+    }
+  });
+  const [products, setProducts] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cb_products_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return INITIAL_PRODUCTS;
+    } catch (e) {
+      return INITIAL_PRODUCTS;
+    }
+  });
   const [orders, setOrders] = useState(() => {
     try {
       const saved = localStorage.getItem("cayman_marketplace_orders");
@@ -376,12 +398,33 @@ export const MarketplaceProvider = ({ children }) => {
     fetchMongoData();
   }, []);
 
-  // Save orders to localStorage on change
+  // Save orders, vendors, & products to localStorage on change
   useEffect(() => {
     try {
       localStorage.setItem("cayman_marketplace_orders", JSON.stringify(orders));
     } catch (e) { }
   }, [orders]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cb_vendors_v1", JSON.stringify(vendors));
+    } catch (e) {
+      try {
+        const compact = vendors.map((v) => ({
+          ...v,
+          storefront_photo: v.storefront_photo && v.storefront_photo.length > 200000 ? "" : v.storefront_photo,
+          business_license_copy: v.business_license_copy && v.business_license_copy.length > 200000 ? "" : v.business_license_copy
+        }));
+        localStorage.setItem("cb_vendors_v1", JSON.stringify(compact));
+      } catch (e2) {}
+    }
+  }, [vendors]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cb_products_v1", JSON.stringify(products));
+    } catch (e) {}
+  }, [products]);
 
   // Toast notifications
   const [toast, setToast] = useState(null);
