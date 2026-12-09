@@ -34,24 +34,28 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
     products,
     categories,
     vendors,
+    heroBanners = [],
     formatPrice,
     addToCart,
     currency,
     showSpecialOffers
   } = useMarketplace();
 
+  const slides = heroBanners.length > 0 ? heroBanners : HERO_SLIDES;
   const [currentSlide, setCurrentSlide] = useState(0);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
+  const safeSlideIndex = currentSlide % slides.length;
+
   // Auto-advance hero banner slider every 5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   // Exclude blocked/rejected stores and their listings
   const blockedVendorIds = new Set(
@@ -71,7 +75,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
   return (
     <div style={{ background: "#FFFFFF", minHeight: "100vh", paddingBottom: "2.5rem" }}>
 
-      {/* 1. MULTI-BANNER HERO SLIDER (Recommended Banner Size: 1440 x 460 px) */}
+      {/* 1. MULTI-BANNER HERO SLIDER (Fixed Aspect Ratio: 1440 x 440 px) */}
       <section style={{ paddingTop: "1.25rem", marginBottom: "2.25rem" }}>
         <div className="container">
           <div
@@ -81,15 +85,17 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
               overflow: "hidden",
               boxShadow: "0 4px 20px rgba(0, 0, 0, 0.06)",
               border: "1px solid #F1F5F9",
-              background: "#0F172A"
+              background: "#0F172A",
+              aspectRatio: "1440 / 440",
+              width: "100%"
             }}
           >
             <img
-              src={HERO_SLIDES[currentSlide].src}
-              alt={HERO_SLIDES[currentSlide].alt}
+              src={slides[safeSlideIndex].src}
+              alt={slides[safeSlideIndex].alt}
               style={{
                 width: "100%",
-                height: "clamp(210px, 34vw, 440px)",
+                height: "100%",
                 objectFit: "cover",
                 display: "block",
                 transition: "opacity 0.4s ease"
@@ -99,7 +105,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
             {/* Slider Left/Right Arrows */}
             <button
               type="button"
-              onClick={() => setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+              onClick={() => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)}
               style={{
                 position: "absolute",
                 left: "14px",
@@ -122,7 +128,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
             </button>
             <button
               type="button"
-              onClick={() => setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+              onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)}
               style={{
                 position: "absolute",
                 right: "14px",
@@ -160,16 +166,16 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
                 backdropFilter: "blur(4px)"
               }}
             >
-              {HERO_SLIDES.map((_, idx) => (
+              {slides.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setCurrentSlide(idx)}
                   style={{
-                    width: currentSlide === idx ? "18px" : "7px",
+                    width: safeSlideIndex === idx ? "18px" : "7px",
                     height: "7px",
                     borderRadius: "999px",
-                    background: currentSlide === idx ? "#0F172A" : "#CBD5E1",
+                    background: safeSlideIndex === idx ? "#0F172A" : "#CBD5E1",
                     border: "none",
                     padding: 0,
                     cursor: "pointer",

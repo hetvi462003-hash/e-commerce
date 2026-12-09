@@ -22,7 +22,9 @@ import {
   Plus,
   Trash2,
   Power,
-  AlertTriangle
+  AlertTriangle,
+  Image as ImageIcon,
+  Upload
 } from "lucide-react";
 
 export default function AdminDashboard({ setActiveTab }) {
@@ -36,6 +38,9 @@ export default function AdminDashboard({ setActiveTab }) {
     showSpecialOffers,
     toggleSpecialOffers,
     toggleProductFeatured,
+    heroBanners = [],
+    addHeroBanner,
+    deleteHeroBanner,
     coupons = [],
     addCoupon,
     toggleCoupon,
@@ -49,6 +54,35 @@ export default function AdminDashboard({ setActiveTab }) {
   const [newMinOrder, setNewMinOrder] = useState("");
   const [newVendorId, setNewVendorId] = useState("all");
   const [featuredSearch, setFeaturedSearch] = useState("");
+  const [newBannerUrl, setNewBannerUrl] = useState("");
+  const [newBannerAlt, setNewBannerAlt] = useState("");
+
+  const handleBannerFileUpload = (file) => {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      showToast("Banner image must be under 4MB.", "warning");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        addHeroBanner({ src: reader.result, alt: newBannerAlt || file.name });
+        setNewBannerAlt("");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddBannerUrl = (e) => {
+    e.preventDefault();
+    if (!newBannerUrl.trim()) {
+      showToast("Enter a valid banner image URL or upload an image.", "warning");
+      return;
+    }
+    addHeroBanner({ src: newBannerUrl.trim(), alt: newBannerAlt || "Cayman Marketplace Banner" });
+    setNewBannerUrl("");
+    setNewBannerAlt("");
+  };
 
   const featuredProductsCount = products.filter((p) => p.featured).length;
   const filteredFeaturedCandidates = products.filter((p) =>
@@ -822,6 +856,123 @@ export default function AdminDashboard({ setActiveTab }) {
                 >
                   {prod.featured ? "★ Featured" : "+ Feature"}
                 </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 3.7 HERO SLIDER BANNERS MANAGER (RECOMMENDED FIXED SIZE: 1440 x 440 px) */}
+        <div style={{ background: "#FFFFFF", borderRadius: "20px", border: "1.5px solid #E2E8F0", padding: "1.5rem", boxShadow: "0 2px 10px rgba(0,0,0,0.04)", marginBottom: "2rem" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
+            <div>
+              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#0F172A", display: "flex", alignItems: "center", gap: "0.45rem", margin: 0 }}>
+                <ImageIcon size={18} color="#0284C7" />
+                <span>Homepage Hero Slider Banners</span>
+                <span style={{
+                  fontSize: "0.75rem",
+                  fontWeight: 800,
+                  padding: "0.2rem 0.65rem",
+                  borderRadius: "999px",
+                  background: "#EFF6FF",
+                  color: "#1D4ED8",
+                  border: "1px solid #BFDBFE"
+                }}>
+                  Fixed Size: 1440 × 440 px (16:5 Ratio)
+                </span>
+              </h3>
+              <p style={{ fontSize: "0.82rem", color: "#64748B", marginTop: "0.25rem" }}>
+                Share exact dimension <strong>1440 × 440 px</strong> (or 2880 × 880 px HD, JPG/PNG/WebP) with vendors/designers so all banner slides remain crisp without cropping.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleAddBannerUrl} style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", marginBottom: "1rem" }}>
+            <input
+              type="text"
+              placeholder="Banner Title / Alt Text (optional)"
+              value={newBannerAlt}
+              onChange={(e) => setNewBannerAlt(e.target.value)}
+              style={{ flex: "1 1 180px", padding: "0.5rem 0.75rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.82rem" }}
+            />
+            <input
+              type="url"
+              placeholder="Paste Banner Image URL (1440 x 440 px)"
+              value={newBannerUrl}
+              onChange={(e) => setNewBannerUrl(e.target.value)}
+              style={{ flex: "2 1 240px", padding: "0.5rem 0.75rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.82rem" }}
+            />
+            <button
+              type="submit"
+              style={{
+                background: "#0284C7",
+                color: "#FFFFFF",
+                border: "none",
+                borderRadius: "10px",
+                padding: "0.5rem 0.9rem",
+                fontSize: "0.8rem",
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.3rem"
+              }}
+            >
+              <Plus size={14} /> Add URL
+            </button>
+            <label
+              style={{
+                background: "#0F172A",
+                color: "#FFFFFF",
+                borderRadius: "10px",
+                padding: "0.5rem 0.9rem",
+                fontSize: "0.8rem",
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem"
+              }}
+            >
+              <Upload size={14} /> Upload 1440×440 Image
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={(e) => handleBannerFileUpload(e.target.files?.[0])}
+              />
+            </label>
+          </form>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 240px), 1fr))", gap: "0.85rem" }}>
+            {heroBanners.map((b, idx) => (
+              <div
+                key={b.id || idx}
+                style={{
+                  border: "1px solid #E2E8F0",
+                  borderRadius: "12px",
+                  overflow: "hidden",
+                  background: "#F8FAFC"
+                }}
+              >
+                <div style={{ position: "relative", aspectRatio: "1440 / 440", background: "#0F172A" }}>
+                  <img src={b.src} alt={b.alt} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  <span style={{ position: "absolute", top: "6px", left: "6px", background: "rgba(15, 23, 42, 0.78)", color: "#FFFFFF", fontSize: "0.68rem", fontWeight: 800, padding: "0.15rem 0.45rem", borderRadius: "6px" }}>
+                    Slide #{idx + 1}
+                  </span>
+                </div>
+                <div style={{ padding: "0.5rem 0.7rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" }}>
+                  <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#334155", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {b.alt || `Banner Slide ${idx + 1}`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteHeroBanner(b.id)}
+                    style={{ border: "none", background: "transparent", color: "#EF4444", cursor: "pointer", padding: "0.2rem", flexShrink: 0 }}
+                    title="Remove Slide"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

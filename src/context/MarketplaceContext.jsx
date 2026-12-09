@@ -146,6 +146,32 @@ export const MarketplaceProvider = ({ children }) => {
   const [ads, setAds] = useState(INITIAL_ADS);
   const [cart, setCart] = useState([]);
 
+  // Homepage Slider Banners (Recommended Fixed Size: 1440 x 440 px / 16:5 ratio)
+  const DEFAULT_HERO_BANNERS = [
+    { id: "hb-1", src: "/cayman_promo_hero_banner.jpg", alt: "Grand Cayman Online Shopping Marketplace" },
+    { id: "hb-2", src: "/cayman_market_promenade.jpg", alt: "Explore Authentic Local Grand Cayman Stores" },
+    { id: "hb-3", src: "/cayman_luxury_hero.jpg", alt: "Island Crafts, Rum Treats & Duty-Free Finds" }
+  ];
+
+  const [heroBanners, setHeroBanners] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cayman_hero_banners_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return DEFAULT_HERO_BANNERS;
+    } catch (e) {
+      return DEFAULT_HERO_BANNERS;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cayman_hero_banners_v1", JSON.stringify(heroBanners));
+    } catch (e) { }
+  }, [heroBanners]);
+
   // Customer Private Session (Phone & Profile for repeat orders)
   const [customerPhoneSession, setCustomerPhoneSessionState] = useState(() => {
     try {
@@ -1197,6 +1223,26 @@ export const MarketplaceProvider = ({ children }) => {
     showToast("Coupon removed.", "info");
   };
 
+  const addHeroBanner = (bannerData) => {
+    if (!bannerData?.src) return;
+    const newBanner = {
+      id: `hb-${Date.now()}`,
+      src: bannerData.src,
+      alt: (bannerData.alt || "Cayman Marketplace Feature Banner").trim()
+    };
+    setHeroBanners((prev) => [...prev, newBanner]);
+    showToast("New hero banner slide added (1440 x 440 px)!", "success");
+  };
+
+  const deleteHeroBanner = (bannerId) => {
+    if (heroBanners.length <= 1) {
+      showToast("At least 1 homepage hero banner must remain active.", "warning");
+      return;
+    }
+    setHeroBanners((prev) => prev.filter((b) => b.id !== bannerId));
+    showToast("Hero banner slide removed.", "info");
+  };
+
   const validateCoupon = (code, subtotal, cartItems = []) => {
     const cleanCode = (code || "").trim().toUpperCase();
     if (!cleanCode) return { valid: false, message: "Please enter a promo code." };
@@ -1400,6 +1446,9 @@ export const MarketplaceProvider = ({ children }) => {
         blockVendor,
         unblockVendor,
         toggleProductFeatured,
+        heroBanners,
+        addHeroBanner,
+        deleteHeroBanner,
         categories: CATEGORIES,
         ORDER_STATUSES,
         PAYMENT_STATUSES,
