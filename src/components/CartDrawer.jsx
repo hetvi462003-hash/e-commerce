@@ -187,7 +187,7 @@ export default function CartDrawer({ isOpen, onClose, onProceedCheckout, onViewC
                 }}
               >
                 <ShieldCheck size={14} />
-                <span>Supports <strong>Cash on Delivery (COD)</strong> & <strong>Store Pickup</strong></span>
+                <span>Direct order routed to each seller on <strong>WhatsApp</strong></span>
               </div>
             )}
 

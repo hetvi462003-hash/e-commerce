@@ -188,16 +188,16 @@ export default function StorePage({ vendor, setActiveTab, setSelectedProduct }) 
             </div>
           </div>
 
-          {/* Pickup & Policy Box */}
-          <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", padding: "1.5rem", borderRadius: "20px", width: "280px" }}>
+          {/* Store Info & Policy Box */}
+          <div style={{ background: "#F8FAFC", border: "1px solid rgba(15, 23, 42, 0.06)", padding: "1.5rem", borderRadius: "20px", width: "280px" }}>
             <h4 style={{ fontSize: "0.95rem", color: "#0A2540", marginBottom: "0.65rem", display: "flex", alignItems: "center", gap: "0.45rem", fontWeight: 800 }}>
-              <ShieldCheck size={18} color="#00BFA5" /> Store Pickup Guarantee
+              <ShieldCheck size={18} color="#00BFA5" /> Verified Cayman Store
             </h4>
             <p style={{ fontSize: "0.82rem", color: "#64748B", lineHeight: 1.45, marginBottom: "0.75rem" }}>
-              {currentVendor.policies.pickup_policy}
+              {currentVendor.policies?.return_policy || "Verified Grand Cayman local business with direct WhatsApp order fulfillment."}
             </p>
             <div style={{ fontSize: "0.78rem", color: "#0284C7", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.35rem" }}>
-              ✓ Cash on Delivery supported in {currentVendor.district}
+              ✓ Located in {currentVendor.district}, Grand Cayman
             </div>
           </div>
 
@@ -209,7 +209,7 @@ export default function StorePage({ vendor, setActiveTab, setSelectedProduct }) 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.75rem" }}>
           <div>
             <h2 style={{ fontSize: "1.8rem", color: "#0A2540", fontWeight: 900 }}>Store Catalog ({vendorProducts.length})</h2>
-            <p style={{ fontSize: "0.88rem", color: "#64748B" }}>Browse items available for WhatsApp order checkout, store pickup, or courier delivery</p>
+            <p style={{ fontSize: "0.88rem", color: "#64748B" }}>Browse items from {currentVendor.store_name} with direct seller inquiries &amp; WhatsApp ordering</p>
           </div>
           <span style={{ background: "#E0F2FE", color: "#0284C7", padding: "0.35rem 0.9rem", borderRadius: "999px", fontSize: "0.82rem", fontWeight: 800 }}>
             In-Stock Catalog

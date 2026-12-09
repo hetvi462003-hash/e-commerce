@@ -806,9 +806,9 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "1rem" }}>
             {[
-              { author: "Sarah M.", date: "Grand Cayman", text: "Ordered for local delivery, arrived right at my hotel in Seven Mile Beach within 3 hours. Outstanding quality!" },
-              { author: "David K.", date: "George Town", text: "Authentic Cayman items at reasonable prices. The pickup was so fast and hassle-free." },
-              { author: "Lisa T.", date: "West Bay", text: "Love the WhatsApp updates and free delivery over CI$50. Will definitely shop here regularly!" }
+              { author: "Sarah M.", date: "Grand Cayman", text: "Authentic Cayman craftsmanship and quick response from the store owner. Outstanding quality!" },
+              { author: "David K.", date: "George Town", text: "Genuine local items at great prices. Messaged the seller before ordering and got instant clarity." },
+              { author: "Lisa T.", date: "West Bay", text: "Easy direct WhatsApp ordering and transparent pricing. Will definitely shop from this store again!" }
             ].map((rev, rIdx) => (
               <div key={rIdx} style={{ background: "#F8FAFC", border: "1px solid #E5E7EB", borderRadius: "12px", padding: "1.25rem" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
