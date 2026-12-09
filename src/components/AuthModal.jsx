@@ -434,53 +434,13 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
           </button>
         </div>
 
-        {/* Account Type Switcher (Shopper vs Merchant Store) when not Admin */}
+        {/* Single Clean 3-Option Mode Switcher (Customer Login / Store Login / Register Store) */}
         {selectedRole !== "admin" && (
-          <div style={{ padding: "0.9rem 1.75rem 0" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px", background: "rgba(255, 255, 255, 0.06)", padding: "4px", borderRadius: "10px", border: "1px solid rgba(255, 255, 255, 0.1)" }}>
-              <button
-                type="button"
-                onClick={() => setSelectedRole("customer")}
-                style={{
-                  background: selectedRole === "customer" ? "#0F172A" : "transparent",
-                  color: selectedRole === "customer" ? "#FFFFFF" : "#94A3B8",
-                  border: selectedRole === "customer" ? "1px solid rgba(255,255,255,0.18)" : "1px solid transparent",
-                  fontWeight: 700,
-                  fontSize: "0.78rem",
-                  padding: "0.45rem",
-                  borderRadius: "7px",
-                  cursor: "pointer"
-                }}
-              >
-                👤 Shopper Account
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRole("vendor")}
-                style={{
-                  background: selectedRole === "vendor" ? "#0F172A" : "transparent",
-                  color: selectedRole === "vendor" ? "#00E5C9" : "#94A3B8",
-                  border: selectedRole === "vendor" ? "1px solid rgba(0, 229, 201, 0.35)" : "1px solid transparent",
-                  fontWeight: 700,
-                  fontSize: "0.78rem",
-                  padding: "0.45rem",
-                  borderRadius: "7px",
-                  cursor: "pointer"
-                }}
-              >
-                🏪 Merchant Store
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* 1. VENDOR SUB-TOGGLE (Existing Login vs Register New Store) */}
-        {selectedRole === "vendor" && (
           <div style={{ padding: "1rem 1.75rem 0.25rem" }}>
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
+                gridTemplateColumns: "1fr 1fr 1fr",
                 gap: "4px",
                 background: "rgba(0, 229, 201, 0.08)",
                 padding: "4px",
@@ -490,35 +450,57 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
             >
               <button
                 type="button"
-                onClick={() => setVendorMode("login")}
+                onClick={() => setSelectedRole("customer")}
                 style={{
-                  background: vendorMode === "login" ? "#00E5C9" : "transparent",
-                  color: vendorMode === "login" ? "#050B14" : "#CBD5E1",
+                  background: selectedRole === "customer" ? "#00E5C9" : "transparent",
+                  color: selectedRole === "customer" ? "#050B14" : "#CBD5E1",
                   fontWeight: 700,
-                  fontSize: "0.78rem",
-                  padding: "0.45rem",
+                  fontSize: "0.76rem",
+                  padding: "0.5rem 0.35rem",
                   borderRadius: "7px",
                   border: "none",
                   cursor: "pointer"
                 }}
               >
-                🔑 Existing Store Login
+                👤 Customer Login
               </button>
               <button
                 type="button"
-                onClick={() => setVendorMode("register")}
+                onClick={() => {
+                  setSelectedRole("vendor");
+                  setVendorMode("login");
+                }}
                 style={{
-                  background: vendorMode === "register" ? "#00E5C9" : "transparent",
-                  color: vendorMode === "register" ? "#050B14" : "#CBD5E1",
+                  background: selectedRole === "vendor" && vendorMode === "login" ? "#00E5C9" : "transparent",
+                  color: selectedRole === "vendor" && vendorMode === "login" ? "#050B14" : "#CBD5E1",
                   fontWeight: 700,
-                  fontSize: "0.78rem",
-                  padding: "0.45rem",
+                  fontSize: "0.76rem",
+                  padding: "0.5rem 0.35rem",
                   borderRadius: "7px",
                   border: "none",
                   cursor: "pointer"
                 }}
               >
-                ✨ Register New Store
+                🔑 Store Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRole("vendor");
+                  setVendorMode("register");
+                }}
+                style={{
+                  background: selectedRole === "vendor" && vendorMode === "register" ? "#00E5C9" : "transparent",
+                  color: selectedRole === "vendor" && vendorMode === "register" ? "#050B14" : "#CBD5E1",
+                  fontWeight: 700,
+                  fontSize: "0.76rem",
+                  padding: "0.5rem 0.35rem",
+                  borderRadius: "7px",
+                  border: "none",
+                  cursor: "pointer"
+                }}
+              >
+                ✨ Register Store
               </button>
             </div>
           </div>
