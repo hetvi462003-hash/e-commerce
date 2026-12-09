@@ -221,6 +221,18 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
                           {item.product.title}
                         </div>
 
+                        {/* Store / Vendor Attribution */}
+                        {item.product.vendor_name && (
+                          <div style={{
+                            fontSize: "0.78rem",
+                            color: "#00A896",
+                            fontWeight: 700,
+                            marginTop: "0.25rem"
+                          }}>
+                            Sold by: {item.product.vendor_name}
+                          </div>
+                        )}
+
                         {/* SKU */}
                         <div style={{
                           fontSize: "0.72rem",

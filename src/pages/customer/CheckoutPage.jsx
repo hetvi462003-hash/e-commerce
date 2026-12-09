@@ -703,6 +703,11 @@ export default function CheckoutPage({ setActiveTab }) {
                       <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {item.product.title}
                       </div>
+                      {item.product.vendor_name && (
+                        <div style={{ fontSize: "0.73rem", color: "#00A896", fontWeight: 700 }}>
+                          Sold by: {item.product.vendor_name}
+                        </div>
+                      )}
                       <div style={{ fontSize: "0.75rem", color: "#64748B" }}>
                         Qty: {item.qty} × CI${item.product.price.toFixed(2)}
                       </div>
