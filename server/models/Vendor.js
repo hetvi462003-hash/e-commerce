@@ -8,6 +8,8 @@ const vendorSchema = new mongoose.Schema(
     owner_name: { type: String, default: "Cayman Artisan" },
     phone: { type: String, default: "+1 (345) 949-0000" },
     email: { type: String, default: "merchant@caymanbazaar.ky" },
+    password: { type: String, default: "merchant123" },
+    product_limit: { type: Number, default: 25 },
     logo: { type: String, default: "" },
     banner: { type: String, default: "" },
     photo: { type: String, default: "" },

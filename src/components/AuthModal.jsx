@@ -414,6 +414,46 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
           </button>
         </div>
 
+        {/* Account Type Switcher (Shopper vs Merchant Store) when not Admin */}
+        {selectedRole !== "admin" && (
+          <div style={{ padding: "0.9rem 1.75rem 0" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px", background: "rgba(255, 255, 255, 0.06)", padding: "4px", borderRadius: "10px", border: "1px solid rgba(255, 255, 255, 0.1)" }}>
+              <button
+                type="button"
+                onClick={() => setSelectedRole("customer")}
+                style={{
+                  background: selectedRole === "customer" ? "#0F172A" : "transparent",
+                  color: selectedRole === "customer" ? "#FFFFFF" : "#94A3B8",
+                  border: selectedRole === "customer" ? "1px solid rgba(255,255,255,0.18)" : "1px solid transparent",
+                  fontWeight: 700,
+                  fontSize: "0.78rem",
+                  padding: "0.45rem",
+                  borderRadius: "7px",
+                  cursor: "pointer"
+                }}
+              >
+                👤 Shopper Account
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedRole("vendor")}
+                style={{
+                  background: selectedRole === "vendor" ? "#0F172A" : "transparent",
+                  color: selectedRole === "vendor" ? "#00E5C9" : "#94A3B8",
+                  border: selectedRole === "vendor" ? "1px solid rgba(0, 229, 201, 0.35)" : "1px solid transparent",
+                  fontWeight: 700,
+                  fontSize: "0.78rem",
+                  padding: "0.45rem",
+                  borderRadius: "7px",
+                  cursor: "pointer"
+                }}
+              >
+                🏪 Merchant Store
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* 1. VENDOR SUB-TOGGLE (Existing Login vs Register New Store) */}
         {selectedRole === "vendor" && (
           <div style={{ padding: "1rem 1.75rem 0.25rem" }}>

@@ -55,6 +55,7 @@ export default function AdminVendors() {
     address: "",
     specialty: "",
     bio: "",
+    password: "merchant123",
     product_limit: 25,
     wallet_balance: 0
   });
@@ -64,6 +65,7 @@ export default function AdminVendors() {
     owner_name: "",
     phone: "",
     email: "",
+    password: "merchant123",
     district: "Georgetown",
     address: "",
     store_type: "",
@@ -81,6 +83,7 @@ export default function AdminVendors() {
       owner_name: vendor.owner_name || "",
       phone: vendor.phone || vendor.whatsapp_number || "",
       email: vendor.email || "",
+      password: vendor.password || "merchant123",
       district: vendor.district || "Georgetown",
       address: vendor.address || "",
       store_type: vendor.store_type || "Island Boutique",
@@ -114,6 +117,9 @@ export default function AdminVendors() {
 
     registerVendor({
       ...formData,
+      status: "active",
+      verified: true,
+      password: formData.password?.trim() || "merchant123",
       product_limit: parseInt(formData.product_limit) || 25,
       store_type: formData.store_type || "Island Boutique",
       address: formData.address || `${formData.district} Commercial Promenade, Grand Cayman`
@@ -130,6 +136,7 @@ export default function AdminVendors() {
       address: "",
       specialty: "",
       bio: "",
+      password: "merchant123",
       product_limit: 25,
       wallet_balance: 0
     });
@@ -822,27 +829,49 @@ export default function AdminVendors() {
                 />
               </div>
 
-              <div style={{ marginBottom: "1.5rem" }}>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 600 }}>
-                  Product Upload Limit (Max Products)
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="1000"
-                  value={formData.product_limit || 25}
-                  onChange={(e) => setFormData({ ...formData, product_limit: parseInt(e.target.value) || 25 })}
-                  style={{
-                    width: "100%",
-                    background: "#050B14",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
-                    color: "#00E5C9",
-                    fontWeight: 700,
-                    padding: "0.7rem 0.9rem",
-                    borderRadius: "10px",
-                    fontSize: "0.88rem"
-                  }}
-                />
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 600 }}>
+                    Product Upload Limit (Max Products)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="1000"
+                    value={formData.product_limit || 25}
+                    onChange={(e) => setFormData({ ...formData, product_limit: parseInt(e.target.value) || 25 })}
+                    style={{
+                      width: "100%",
+                      background: "#050B14",
+                      border: "1px solid rgba(255, 255, 255, 0.15)",
+                      color: "#00E5C9",
+                      fontWeight: 700,
+                      padding: "0.7rem 0.9rem",
+                      borderRadius: "10px",
+                      fontSize: "0.88rem"
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 600 }}>
+                    Merchant Login Password
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="merchant123"
+                    value={formData.password || ""}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    style={{
+                      width: "100%",
+                      background: "#050B14",
+                      border: "1px solid rgba(255, 255, 255, 0.15)",
+                      color: "#FFFFFF",
+                      padding: "0.7rem 0.9rem",
+                      borderRadius: "10px",
+                      fontSize: "0.88rem"
+                    }}
+                  />
+                </div>
               </div>
 
               <button
@@ -1066,24 +1095,46 @@ export default function AdminVendors() {
                 </div>
               </div>
 
-              <div style={{ marginBottom: "1rem" }}>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 600 }}>
-                  Physical Address
-                </label>
-                <input
-                  type="text"
-                  value={editFormData.address}
-                  onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
-                  style={{
-                    width: "100%",
-                    background: "#050B14",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
-                    color: "#FFFFFF",
-                    padding: "0.7rem 0.9rem",
-                    borderRadius: "10px",
-                    fontSize: "0.88rem"
-                  }}
-                />
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 600 }}>
+                    Physical Address
+                  </label>
+                  <input
+                    type="text"
+                    value={editFormData.address}
+                    onChange={(e) => setEditFormData({ ...editFormData, address: e.target.value })}
+                    style={{
+                      width: "100%",
+                      background: "#050B14",
+                      border: "1px solid rgba(255, 255, 255, 0.15)",
+                      color: "#FFFFFF",
+                      padding: "0.7rem 0.9rem",
+                      borderRadius: "10px",
+                      fontSize: "0.88rem"
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 600 }}>
+                    Merchant Login Password
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="merchant123"
+                    value={editFormData.password}
+                    onChange={(e) => setEditFormData({ ...editFormData, password: e.target.value })}
+                    style={{
+                      width: "100%",
+                      background: "#050B14",
+                      border: "1px solid rgba(255, 255, 255, 0.15)",
+                      color: "#FFFFFF",
+                      padding: "0.7rem 0.9rem",
+                      borderRadius: "10px",
+                      fontSize: "0.88rem"
+                    }}
+                  />
+                </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.2rem" }}>
