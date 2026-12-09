@@ -1143,6 +1143,29 @@ export const MarketplaceProvider = ({ children }) => {
     } catch (e) {}
   };
 
+  // Admin: Toggle Featured Status for Homepage "Featured" Section (Max 10 Products)
+  const toggleProductFeatured = (productId) => {
+    const target = products.find((p) => p.id === productId);
+    if (!target) return;
+    const currentlyFeatured = Boolean(target.featured);
+    if (!currentlyFeatured) {
+      const currentCount = products.filter((p) => p.featured).length;
+      if (currentCount >= 10) {
+        showToast("Maximum 10 Featured products allowed on the Homepage. Uncheck one first.", "warning");
+        return;
+      }
+    }
+    setProducts((prev) =>
+      prev.map((p) => (p.id === productId ? { ...p, featured: !currentlyFeatured } : p))
+    );
+    showToast(
+      !currentlyFeatured
+        ? `"${target.title}" added to Homepage Featured section!`
+        : `"${target.title}" removed from Featured section.`,
+      "success"
+    );
+  };
+
   // Promo / Coupon Code Actions
   const addCoupon = (couponData) => {
     const cleanCode = (couponData.code || "").trim().toUpperCase();
@@ -1376,6 +1399,7 @@ export const MarketplaceProvider = ({ children }) => {
         resolveComplaint,
         blockVendor,
         unblockVendor,
+        toggleProductFeatured,
         categories: CATEGORIES,
         ORDER_STATUSES,
         PAYMENT_STATUSES,

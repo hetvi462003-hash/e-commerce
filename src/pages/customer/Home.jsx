@@ -59,6 +59,9 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
   );
   const activeProducts = products.filter((p) => !blockedVendorIds.has(p.vendor_id));
 
+  // Featured Products (Admin-curated, max 10 items)
+  const featuredProducts = activeProducts.filter((p) => p.featured).slice(0, 10);
+
   // New Arrivals (Compact default list of 4 recent items)
   const newArrivals = activeProducts.slice(0, 4);
 
@@ -247,7 +250,28 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
         </div>
       </section>
 
-      {/* 3. NEW ARRIVALS (Compact recent additions; "Cayman's Choice" removed) */}
+      {/* 3. FEATURED PRODUCTS (Admin-curated, Max 10 items, replaces Cayman's Choice) */}
+      {featuredProducts.length > 0 && (
+        <section id="featured-products-section" className="container" style={{ marginBottom: "2.75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
+            <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
+              Featured
+            </h2>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: "1.35rem" }}>
+            {featuredProducts.map((prod) => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                onSelectProduct={(p) => setQuickViewProduct(p)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 4. NEW ARRIVALS (Compact recent additions) */}
       <section id="new-arrivals-section" className="container" style={{ marginBottom: "2.75rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
           <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
