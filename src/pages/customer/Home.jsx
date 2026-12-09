@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useMarketplace } from "../../context/MarketplaceContext";
 import ProductCard from "../../components/ProductCard";
-import StoreCard from "../../components/StoreCard";
 import {
   ArrowRight,
   ChevronLeft,
@@ -33,7 +32,7 @@ const HERO_SLIDES = [
   }
 ];
 
-export default function Home({ setActiveTab, setSelectedProduct, setSelectedCategory, setSelectedVendor }) {
+export default function Home({ setActiveTab, setSelectedProduct, setSelectedCategory }) {
   const {
     products,
     categories,
@@ -61,7 +60,6 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
   const blockedVendorIds = new Set(
     vendors.filter((v) => v.status === "blocked" || v.status === "rejected").map((v) => v.id)
   );
-  const activeVendors = vendors.filter((v) => v.status === "active");
   const activeProducts = products.filter((p) => !blockedVendorIds.has(p.vendor_id));
 
   // New Arrivals (Compact default list of 4 recent items)
@@ -354,51 +352,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
         </section>
       )}
 
-      {/* 5. TRUSTED LOCAL STORES (Matching Reference Store Section) */}
-      <section className="container" style={{ marginBottom: "3rem" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-          <div>
-            <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#00A896", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              Verified Merchants
-            </div>
-            <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
-              Trusted Local Stores
-            </h2>
-          </div>
-
-          <button
-            onClick={() => setActiveTab("stores")}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#0284C7",
-              fontSize: "0.9rem",
-              fontWeight: 700,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.25rem"
-            }}
-          >
-            All stores <ArrowRight size={14} />
-          </button>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 290px), 1fr))", gap: "1.5rem" }}>
-          {activeVendors.slice(0, 3).map((v) => (
-            <StoreCard
-              key={v.id}
-              vendor={v}
-              onVisitStore={(selected) => {
-                if (setSelectedVendor) setSelectedVendor(selected);
-                setActiveTab("store-detail");
-              }}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* 6. BROWSE BY CATEGORY HIGHLIGHTS (Clean Cards matching Reference Site) */}
+      {/* 5. BROWSE BY CATEGORY HIGHLIGHTS (Clean Cards matching Reference Site) */}
       <section className="container" style={{ marginBottom: "3rem" }}>
         <div style={{ marginBottom: "1.25rem" }}>
           <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#EA580C", textTransform: "uppercase", letterSpacing: "0.06em" }}>

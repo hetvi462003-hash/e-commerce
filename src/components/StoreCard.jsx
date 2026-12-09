@@ -126,14 +126,13 @@ export default function StoreCard({ vendor, onVisitStore }) {
         {/* Store Badges */}
         <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <span style={{ fontSize: "0.72rem", color: "#166534", background: "#DCFCE7", padding: "0.2rem 0.55rem", borderRadius: "6px", fontWeight: 800 }}>
-            ⚡ WhatsApp Order
+            WhatsApp Order
           </span>
-          <span style={{ fontSize: "0.72rem", color: "#1E40AF", background: "#EFF6FF", padding: "0.2rem 0.55rem", borderRadius: "6px", fontWeight: 800 }}>
-            🚚 Island COD
-          </span>
-          <span style={{ fontSize: "0.72rem", color: "#0F766E", background: "#F0FDFA", padding: "0.2rem 0.55rem", borderRadius: "6px", fontWeight: 800 }}>
-            🏪 Store Pickup
-          </span>
+          {vendor.verified && (
+            <span style={{ fontSize: "0.72rem", color: "#0F766E", background: "#F0FDFA", padding: "0.2rem 0.55rem", borderRadius: "6px", fontWeight: 800 }}>
+              Verified Store
+            </span>
+          )}
         </div>
 
         {/* Action Row */}
