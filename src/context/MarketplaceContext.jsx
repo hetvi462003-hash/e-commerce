@@ -377,13 +377,55 @@ export const MarketplaceProvider = ({ children }) => {
         ]);
 
         if (vRes?.success && vRes.data?.length) {
-          setVendors(vRes.data.map((v) => ({ ...v, id: v.vendor_id || v.id })));
+          setVendors((prevLocal) => {
+            const remoteMapped = vRes.data.map((v) => ({ ...v, id: v.vendor_id || v.id }));
+            const localById = new Map(prevLocal.map((lv) => [lv.id, lv]));
+            const merged = remoteMapped.map((rv) => {
+              const lv = localById.get(rv.id);
+              if (!lv) return rv;
+              return {
+                ...rv,
+                status: lv.status || rv.status,
+                verified: lv.verified !== undefined ? lv.verified : rv.verified,
+                registered_business_name: lv.registered_business_name || rv.registered_business_name,
+                email_verified: lv.email_verified ?? rv.email_verified,
+                storefront_photo: lv.storefront_photo || rv.storefront_photo,
+                storefront_photo_name: lv.storefront_photo_name || rv.storefront_photo_name,
+                business_license_copy: lv.business_license_copy || rv.business_license_copy,
+                business_license_name: lv.business_license_name || rv.business_license_name
+              };
+            });
+            const remoteIds = new Set(remoteMapped.map((rv) => rv.id));
+            const localOnly = prevLocal.filter((lv) => !remoteIds.has(lv.id));
+            return [...localOnly, ...merged];
+          });
         }
         if (pRes?.success && pRes.data?.length) {
-          setProducts(pRes.data.map((p) => ({ ...p, id: p.product_id || p.id })));
+          setProducts((prevLocal) => {
+            const remoteMapped = pRes.data.map((p) => ({ ...p, id: p.product_id || p.id }));
+            const localById = new Map(prevLocal.map((lp) => [lp.id, lp]));
+            const initialById = new Map(INITIAL_PRODUCTS.map((ip) => [ip.id, ip]));
+            const merged = remoteMapped.map((rp) => {
+              const lp = localById.get(rp.id);
+              const ip = initialById.get(rp.id);
+              return {
+                ...rp,
+                featured: lp?.featured ?? rp.featured ?? ip?.featured ?? false,
+                is_special_offer: lp?.is_special_offer ?? rp.is_special_offer ?? ip?.is_special_offer ?? false
+              };
+            });
+            const remoteIds = new Set(remoteMapped.map((rp) => rp.id));
+            const localOnly = prevLocal.filter((lp) => !remoteIds.has(lp.id));
+            return [...localOnly, ...merged];
+          });
         }
         if (oRes?.success && oRes.data?.length) {
-          setOrders(oRes.data.map((o) => ({ ...o, id: o.order_id || o.id })));
+          setOrders((prevLocal) => {
+            const remoteMapped = oRes.data.map((o) => ({ ...o, id: o.order_id || o.id }));
+            const remoteIds = new Set(remoteMapped.map((ro) => ro.id));
+            const localOnly = prevLocal.filter((lo) => !remoteIds.has(lo.id));
+            return [...localOnly, ...remoteMapped];
+          });
         }
         if (lRes?.success && lRes.data?.length) {
           setLedger(lRes.data.map((l) => ({ ...l, id: l.ledger_id || l.id })));

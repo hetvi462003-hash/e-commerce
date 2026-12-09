@@ -194,8 +194,11 @@ function MainApp() {
         {/* Admin Portal Views */}
         {userRole === "admin" && (
           <>
-            {activeTab === "admin-dashboard" && <AdminDashboard setActiveTab={setActiveTab} />}
+            {activeTab === "admin-dashboard" && <AdminDashboard setActiveTab={setActiveTab} section="overview" />}
             {activeTab === "admin-vendors" && <AdminVendors />}
+            {activeTab === "admin-homepage" && <AdminDashboard setActiveTab={setActiveTab} section="homepage" />}
+            {activeTab === "admin-coupons" && <AdminDashboard setActiveTab={setActiveTab} section="coupons" />}
+            {activeTab === "admin-banners" && <AdminDashboard setActiveTab={setActiveTab} section="banners" />}
             {activeTab === "admin-orders" && <AdminOrders />}
             {activeTab === "admin-reviews" && <AdminReviews />}
             {activeTab === "admin-reports" && <AdminReports />}

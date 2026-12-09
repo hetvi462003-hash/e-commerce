@@ -26,9 +26,15 @@ const vendorSchema = new mongoose.Schema(
     commission_rate: { type: Number, default: 0.10 },
     status: { 
       type: String, 
-      enum: ["active", "inactive", "hidden", "pending_approval", "rejected"], 
+      enum: ["active", "inactive", "hidden", "pending_approval", "rejected", "blocked"], 
       default: "pending_approval" 
     },
+    registered_business_name: { type: String, default: "" },
+    email_verified: { type: Boolean, default: false },
+    storefront_photo: { type: String, default: "" },
+    storefront_photo_name: { type: String, default: "" },
+    business_license_copy: { type: String, default: "" },
+    business_license_name: { type: String, default: "" },
     stall_number: { type: String, default: "" },
     applied_at: { type: Date, default: Date.now },
     operating_hours: { type: String, default: "Mon - Sat (9:00 AM - 6:00 PM)" },

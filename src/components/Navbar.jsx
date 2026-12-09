@@ -33,7 +33,9 @@ import {
   Mic,
   ShoppingCart,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  Tag,
+  Image as ImageIcon
 } from "lucide-react";
 
 export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSelectedProduct, selectedCategory = "all", setSelectedCategory, setSelectedSubcategory }) {
@@ -42,6 +44,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
     setUserRole,
     cart,
     activeVendor,
+    vendors = [],
     orders,
     reviews = [],
     products = [],
@@ -135,6 +138,8 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
   const totalCartCount = cart.reduce((acc, item) => acc + item.qty, 0);
   const flaggedCount = reviews.filter((r) => r.is_flagged).length;
   const pendingComplaintsCount = complaints.filter((c) => c.status === "pending").length;
+  const pendingVendorsCount = vendors.filter((v) => v.status === "pending_approval").length;
+  const vendorAlertsCount = pendingComplaintsCount + pendingVendorsCount;
   const vendorOpenInquiries = inquiries.filter((inq) => inq.vendor_id === activeVendor?.id && inq.status === "open").length;
 
   // Vendor pending orders badge count
@@ -960,116 +965,46 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
 
             {/* Admin Navigation Links */}
             {userRole === "admin" && (
-              <nav className="desktop-nav-links" style={{ display: "flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap", marginLeft: "auto" }}>
-                <button
-                  onClick={() => setActiveTab("admin-dashboard")}
-                  style={{
-                    background: activeTab === "admin-dashboard" ? "#FFFBEB" : "transparent",
-                    color: activeTab === "admin-dashboard" ? "#B45309" : "#334155",
-                    fontWeight: activeTab === "admin-dashboard" ? 800 : 600,
-                    fontSize: "0.84rem",
-                    padding: "0.45rem 0.8rem",
-                    borderRadius: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    border: activeTab === "admin-dashboard" ? "1px solid #FDE68A" : "1px solid transparent",
-                    cursor: "pointer",
-                    transition: "all 0.15s ease"
-                  }}
-                >
-                  <LayoutDashboard size={14} /> Overview
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("admin-vendors")}
-                  style={{
-                    background: activeTab === "admin-vendors" ? "#FFFBEB" : "transparent",
-                    color: activeTab === "admin-vendors" ? "#B45309" : "#334155",
-                    fontWeight: activeTab === "admin-vendors" ? 800 : 600,
-                    fontSize: "0.84rem",
-                    padding: "0.45rem 0.8rem",
-                    borderRadius: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    border: activeTab === "admin-vendors" ? "1px solid #FDE68A" : "1px solid transparent",
-                    cursor: "pointer",
-                    transition: "all 0.15s ease"
-                  }}
-                >
-                  <Store size={14} /> Vendors
-                  {pendingComplaintsCount > 0 && (
-                    <span style={{ background: "#DC2626", color: "#FFFFFF", fontSize: "0.7rem", borderRadius: "999px", padding: "0.1rem 0.45rem", fontWeight: 900 }}>
-                      {pendingComplaintsCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("admin-orders")}
-                  style={{
-                    background: activeTab === "admin-orders" ? "#FFFBEB" : "transparent",
-                    color: activeTab === "admin-orders" ? "#B45309" : "#334155",
-                    fontWeight: activeTab === "admin-orders" ? 800 : 600,
-                    fontSize: "0.84rem",
-                    padding: "0.45rem 0.8rem",
-                    borderRadius: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    border: activeTab === "admin-orders" ? "1px solid #FDE68A" : "1px solid transparent",
-                    cursor: "pointer",
-                    transition: "all 0.15s ease"
-                  }}
-                >
-                  <Package size={14} /> Orders
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("admin-reviews")}
-                  style={{
-                    background: activeTab === "admin-reviews" ? "#FFFBEB" : "transparent",
-                    color: activeTab === "admin-reviews" ? "#B45309" : "#334155",
-                    fontWeight: activeTab === "admin-reviews" ? 800 : 600,
-                    fontSize: "0.84rem",
-                    padding: "0.45rem 0.8rem",
-                    borderRadius: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    border: activeTab === "admin-reviews" ? "1px solid #FDE68A" : "1px solid transparent",
-                    cursor: "pointer",
-                    transition: "all 0.15s ease"
-                  }}
-                >
-                  <Star size={14} /> Reviews
-                  {flaggedCount > 0 && (
-                    <span style={{ background: "#EF4444", color: "#FFFFFF", fontSize: "0.7rem", borderRadius: "999px", padding: "0.1rem 0.45rem", fontWeight: 900 }}>
-                      {flaggedCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => setActiveTab("admin-reports")}
-                  style={{
-                    background: activeTab === "admin-reports" ? "#FFFBEB" : "transparent",
-                    color: activeTab === "admin-reports" ? "#B45309" : "#334155",
-                    fontWeight: activeTab === "admin-reports" ? 800 : 600,
-                    fontSize: "0.84rem",
-                    padding: "0.45rem 0.8rem",
-                    borderRadius: "10px",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    border: activeTab === "admin-reports" ? "1px solid #FDE68A" : "1px solid transparent",
-                    cursor: "pointer",
-                    transition: "all 0.15s ease"
-                  }}
-                >
-                  <BarChart3 size={14} /> Reports
-                </button>
+              <nav className="desktop-nav-links" style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap", marginLeft: "auto" }}>
+                {[
+                  { id: "admin-dashboard", label: "Overview", icon: <LayoutDashboard size={14} /> },
+                  { id: "admin-vendors", label: "Vendors", icon: <Store size={14} />, badge: vendorAlertsCount, badgeBg: "#DC2626" },
+                  { id: "admin-homepage", label: "Featured & Offers", icon: <Sparkles size={14} /> },
+                  { id: "admin-coupons", label: "Coupons", icon: <Tag size={14} /> },
+                  { id: "admin-banners", label: "Banners", icon: <ImageIcon size={14} /> },
+                  { id: "admin-orders", label: "Orders", icon: <Package size={14} /> },
+                  { id: "admin-reviews", label: "Reviews", icon: <Star size={14} />, badge: flaggedCount, badgeBg: "#EF4444" },
+                  { id: "admin-reports", label: "Reports", icon: <BarChart3 size={14} /> }
+                ].map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      style={{
+                        background: isActive ? "#FFFBEB" : "transparent",
+                        color: isActive ? "#B45309" : "#334155",
+                        fontWeight: isActive ? 800 : 600,
+                        fontSize: "0.82rem",
+                        padding: "0.45rem 0.72rem",
+                        borderRadius: "10px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.32rem",
+                        border: isActive ? "1px solid #FDE68A" : "1px solid transparent",
+                        cursor: "pointer",
+                        transition: "all 0.15s ease"
+                      }}
+                    >
+                      {item.icon} {item.label}
+                      {item.badge > 0 && (
+                        <span style={{ background: item.badgeBg, color: "#FFFFFF", fontSize: "0.68rem", borderRadius: "999px", padding: "0.08rem 0.42rem", fontWeight: 900 }}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
 
                 {/* Back to Customer Marketplace */}
                 <button
@@ -1090,7 +1025,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     gap: "0.35rem",
                     cursor: "pointer",
                     transition: "all 0.15s ease",
-                    marginLeft: "0.5rem"
+                    marginLeft: "0.35rem"
                   }}
                   title="View Customer Storefront"
                 >
@@ -1280,11 +1215,17 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
 
             {userRole === "admin" && (
               <>
-                <button onClick={() => { setActiveTab("admin-dashboard"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-dashboard" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-dashboard" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: "#B45309", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><LayoutDashboard size={15} /> Overview</button>
-                <button onClick={() => { setActiveTab("admin-vendors"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-vendors" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-vendors" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Store size={15} /> Vendors</button>
-                <button onClick={() => { setActiveTab("admin-orders"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-orders" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-orders" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Package size={15} /> Orders</button>
-                <button onClick={() => { setActiveTab("admin-reviews"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-reviews" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-reviews" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Star size={15} /> Reviews</button>
-                <button onClick={() => { setActiveTab("admin-reports"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-reports" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-reports" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><BarChart3 size={15} /> Reports</button>
+                <button onClick={() => { setActiveTab("admin-dashboard"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-dashboard" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-dashboard" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-dashboard" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><LayoutDashboard size={15} /> Overview</button>
+                <button onClick={() => { setActiveTab("admin-vendors"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-vendors" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-vendors" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-vendors" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}><Store size={15} /> Vendors</span>
+                  {vendorAlertsCount > 0 && <span style={{ background: "#DC2626", color: "#FFFFFF", fontSize: "0.7rem", borderRadius: "999px", padding: "0.1rem 0.45rem", fontWeight: 900 }}>{vendorAlertsCount}</span>}
+                </button>
+                <button onClick={() => { setActiveTab("admin-homepage"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-homepage" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-homepage" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-homepage" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Sparkles size={15} /> Featured &amp; Offers</button>
+                <button onClick={() => { setActiveTab("admin-coupons"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-coupons" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-coupons" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-coupons" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Tag size={15} /> Coupons</button>
+                <button onClick={() => { setActiveTab("admin-banners"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-banners" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-banners" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-banners" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><ImageIcon size={15} /> Banners</button>
+                <button onClick={() => { setActiveTab("admin-orders"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-orders" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-orders" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-orders" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Package size={15} /> Orders</button>
+                <button onClick={() => { setActiveTab("admin-reviews"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-reviews" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-reviews" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-reviews" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Star size={15} /> Reviews</button>
+                <button onClick={() => { setActiveTab("admin-reports"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "admin-reports" ? "#FFFBEB" : "#FFFFFF", border: activeTab === "admin-reports" ? "1.5px solid #D97706" : "1px solid #E2E8F0", color: activeTab === "admin-reports" ? "#B45309" : "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><BarChart3 size={15} /> Reports</button>
               </>
             )}
           </div>
