@@ -54,7 +54,7 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
         setCustomerName(customerProfile.name);
       }
       const savedContact = customerPhoneSession || customerProfile?.email || customerProfile?.phone;
-      if (savedContact && !email) {
+      if (savedContact && savedContact.toLowerCase() !== "admin@caymanmarketplace.ky" && !email) {
         setEmail(savedContact);
       }
     }
@@ -450,7 +450,11 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
             >
               <button
                 type="button"
-                onClick={() => setSelectedRole("customer")}
+                onClick={() => {
+                  setSelectedRole("customer");
+                  setEmail("");
+                  setPassword("");
+                }}
                 style={{
                   background: selectedRole === "customer" ? "#00E5C9" : "transparent",
                   color: selectedRole === "customer" ? "#050B14" : "#CBD5E1",
@@ -469,6 +473,8 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                 onClick={() => {
                   setSelectedRole("vendor");
                   setVendorMode("login");
+                  setEmail("");
+                  setPassword("");
                 }}
                 style={{
                   background: selectedRole === "vendor" && vendorMode === "login" ? "#00E5C9" : "transparent",
@@ -928,7 +934,7 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
           </form>
         ) : (
           /* VIEW B: LOGIN FORM (Customer, Merchant, Admin) */
-          <form onSubmit={handleLogin} style={{ padding: "1.25rem 1.75rem 1.75rem" }}>
+          <form key={selectedRole} onSubmit={handleLogin} autoComplete="off" style={{ padding: "1.25rem 1.75rem 1.75rem" }}>
             
             {/* Optional Shopper Name Field */}
             {selectedRole === "customer" && (
@@ -974,8 +980,10 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                   <Mail size={16} color="#64748B" style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)" }} />
                 )}
                 <input
-                  id="shopper-ident-input"
+                  id={`${selectedRole}-ident-input`}
+                  name={`${selectedRole}_identifier`}
                   type="text"
+                  autoComplete={selectedRole === "admin" ? "username" : "off"}
                   required={selectedRole !== "admin"}
                   placeholder={
                     selectedRole === "admin"
@@ -1013,7 +1021,10 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
               <div style={{ position: "relative" }}>
                 <Lock size={16} color="#64748B" style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)" }} />
                 <input
+                  id={`${selectedRole}-password-input`}
+                  name={`${selectedRole}_passkey`}
                   type="password"
+                  autoComplete={selectedRole === "admin" ? "current-password" : "new-password"}
                   required={selectedRole !== "customer"}
                   placeholder="Enter your secure password"
                   value={password}
