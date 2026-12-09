@@ -66,8 +66,8 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
   // Featured Products (Admin-curated, max 10 items)
   const featuredProducts = activeProducts.filter((p) => p.featured).slice(0, 10);
 
-  // New Arrivals (Compact default list of 4 recent items)
-  const newArrivals = activeProducts.slice(0, 4);
+  // New Arrivals (Compact default list of 5 recent items)
+  const newArrivals = activeProducts.slice(0, 5);
 
   // Special Offers (Only shown when Admin showSpecialOffers switch is ON)
   const specialOffers = activeProducts.filter((p) => p.price >= 20).slice(0, 4);
@@ -265,7 +265,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
             </h2>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: "1.35rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 215px), 1fr))", gap: "1.15rem" }}>
             {featuredProducts.map((prod) => (
               <ProductCard
                 key={prod.id}
@@ -305,7 +305,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: "1.35rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 215px), 1fr))", gap: "1.15rem" }}>
           {newArrivals.map((prod) => (
             <ProductCard
               key={prod.id}
@@ -345,7 +345,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
             </button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: "1.35rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 215px), 1fr))", gap: "1.15rem" }}>
             {specialOffers.map((prod) => (
               <ProductCard
                 key={prod.id}
