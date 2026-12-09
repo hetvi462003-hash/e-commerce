@@ -69,8 +69,8 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
   // New Arrivals (Compact default list of 5 recent items)
   const newArrivals = activeProducts.slice(0, 5);
 
-  // Special Offers (Only shown when Admin showSpecialOffers switch is ON)
-  const specialOffers = activeProducts.filter((p) => p.price >= 20).slice(0, 4);
+  // Special Offers (Admin-curated & controlled by Admin ON/OFF switch)
+  const specialOffers = activeProducts.filter((p) => p.is_special_offer);
 
   return (
     <div style={{ background: "#FFFFFF", minHeight: "100vh", paddingBottom: "2.5rem" }}>
@@ -316,8 +316,8 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
         </div>
       </section>
 
-      {/* 4. SPECIAL OFFERS (Controlled by SuperAdmin ON/OFF Switch) */}
-      {showSpecialOffers && (
+      {/* 5. SPECIAL OFFERS (Controlled by SuperAdmin ON/OFF Switch & Curated Products) */}
+      {showSpecialOffers && specialOffers.length > 0 && (
         <section id="special-offers-section" className="container" style={{ marginBottom: "3rem" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
             <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>

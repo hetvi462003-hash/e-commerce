@@ -1192,6 +1192,22 @@ export const MarketplaceProvider = ({ children }) => {
     );
   };
 
+  // Admin: Toggle Special Offer Status for Homepage "Special Offers" Section
+  const toggleProductSpecialOffer = (productId) => {
+    const target = products.find((p) => p.id === productId);
+    if (!target) return;
+    const currentlyOffer = Boolean(target.is_special_offer);
+    setProducts((prev) =>
+      prev.map((p) => (p.id === productId ? { ...p, is_special_offer: !currentlyOffer } : p))
+    );
+    showToast(
+      !currentlyOffer
+        ? `"${target.title}" added to Special Offers!`
+        : `"${target.title}" removed from Special Offers.`,
+      "success"
+    );
+  };
+
   // Promo / Coupon Code Actions
   const addCoupon = (couponData) => {
     const cleanCode = (couponData.code || "").trim().toUpperCase();
@@ -1446,6 +1462,7 @@ export const MarketplaceProvider = ({ children }) => {
         blockVendor,
         unblockVendor,
         toggleProductFeatured,
+        toggleProductSpecialOffer,
         heroBanners,
         addHeroBanner,
         deleteHeroBanner,

@@ -308,6 +308,7 @@ export const INITIAL_PRODUCTS = [
     stock_count: 14,
     status: "active",
     featured: false,
+    is_special_offer: true,
     sponsored: false,
     images: [
       "/product_thatch_palm_tote.jpg"
@@ -355,6 +356,7 @@ export const INITIAL_PRODUCTS = [
     stock_count: 35,
     status: "active",
     featured: false,
+    is_special_offer: true,
     sponsored: false,
     images: [
       "/product_reef_sunscreen.jpg"
@@ -401,6 +403,7 @@ export const INITIAL_PRODUCTS = [
     stock_count: 40,
     status: "active",
     featured: false,
+    is_special_offer: true,
     sponsored: true,
     images: [
       "/product_scotch_bonnet_sauce.jpg"
@@ -447,6 +450,7 @@ export const INITIAL_PRODUCTS = [
     stock_count: 12,
     status: "active",
     featured: false,
+    is_special_offer: true,
     sponsored: false,
     images: [
       "/product_coconut_candle.jpg"

@@ -38,6 +38,7 @@ export default function AdminDashboard({ setActiveTab }) {
     showSpecialOffers,
     toggleSpecialOffers,
     toggleProductFeatured,
+    toggleProductSpecialOffer,
     heroBanners = [],
     addHeroBanner,
     deleteHeroBanner,
@@ -85,6 +86,7 @@ export default function AdminDashboard({ setActiveTab }) {
   };
 
   const featuredProductsCount = products.filter((p) => p.featured).length;
+  const specialOffersCount = products.filter((p) => p.is_special_offer).length;
   const filteredFeaturedCandidates = products.filter((p) =>
     !featuredSearch.trim()
       ? true
@@ -768,15 +770,15 @@ export default function AdminDashboard({ setActiveTab }) {
           </div>
         </div>
 
-        {/* 3.6 HOMEPAGE FEATURED PRODUCTS MANAGER (MAX 10) */}
+        {/* 3.6 HOMEPAGE FEATURED & SPECIAL OFFERS CURATOR */}
         <div style={{ background: "#FFFFFF", borderRadius: "20px", border: "1.5px solid #E2E8F0", padding: "1.5rem", boxShadow: "0 2px 10px rgba(0,0,0,0.04)", marginBottom: "2rem" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
             <div>
-              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#0F172A", display: "flex", alignItems: "center", gap: "0.45rem", margin: 0 }}>
+              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#0F172A", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.45rem", margin: 0 }}>
                 <Star size={18} color="#F59E0B" fill="#F59E0B" />
-                <span>Homepage Featured Products Curator</span>
+                <span>Homepage Featured &amp; Special Offers Curator</span>
                 <span style={{
-                  fontSize: "0.75rem",
+                  fontSize: "0.74rem",
                   fontWeight: 800,
                   padding: "0.2rem 0.6rem",
                   borderRadius: "999px",
@@ -784,11 +786,22 @@ export default function AdminDashboard({ setActiveTab }) {
                   color: featuredProductsCount >= 10 ? "#B45309" : "#0D9488",
                   border: `1px solid ${featuredProductsCount >= 10 ? "#FDE68A" : "#CCFBF1"}`
                 }}>
-                  {featuredProductsCount} / 10 Selected
+                  Featured: {featuredProductsCount}/10
+                </span>
+                <span style={{
+                  fontSize: "0.74rem",
+                  fontWeight: 800,
+                  padding: "0.2rem 0.6rem",
+                  borderRadius: "999px",
+                  background: "#FFF7ED",
+                  color: "#C2410C",
+                  border: "1px solid #FED7AA"
+                }}>
+                  Offers: {specialOffersCount}
                 </span>
               </h3>
               <p style={{ fontSize: "0.82rem", color: "#64748B", marginTop: "0.25rem" }}>
-                Choose up to 10 products to highlight in the &ldquo;Featured&rdquo; section directly below &ldquo;Shop by Category&rdquo; on the Homepage.
+                Select up to 10 products for the &ldquo;Featured&rdquo; section and pick which items appear in &ldquo;Special Offers &amp; Deals&rdquo; (controlled by the ON/OFF switch above).
               </p>
             </div>
 
@@ -808,7 +821,7 @@ export default function AdminDashboard({ setActiveTab }) {
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "0.65rem", maxHeight: "260px", overflowY: "auto", paddingRight: "0.25rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: "0.65rem", maxHeight: "290px", overflowY: "auto", paddingRight: "0.25rem" }}>
             {filteredFeaturedCandidates.map((prod) => (
               <div
                 key={prod.id}
@@ -816,11 +829,11 @@ export default function AdminDashboard({ setActiveTab }) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "0.65rem",
+                  gap: "0.6rem",
                   padding: "0.55rem 0.75rem",
                   borderRadius: "12px",
-                  border: prod.featured ? "1.5px solid #F59E0B" : "1px solid #E2E8F0",
-                  background: prod.featured ? "#FFFBEB" : "#F8FAFC"
+                  border: prod.featured || prod.is_special_offer ? "1.5px solid #F59E0B" : "1px solid #E2E8F0",
+                  background: prod.featured ? "#FFFBEB" : prod.is_special_offer ? "#FFF7ED" : "#F8FAFC"
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", minWidth: 0 }}>
@@ -839,23 +852,43 @@ export default function AdminDashboard({ setActiveTab }) {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleProductFeatured(prod.id)}
-                  style={{
-                    border: "none",
-                    borderRadius: "8px",
-                    padding: "0.35rem 0.65rem",
-                    fontSize: "0.73rem",
-                    fontWeight: 800,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                    background: prod.featured ? "#F59E0B" : "#E2E8F0",
-                    color: prod.featured ? "#FFFFFF" : "#334155"
-                  }}
-                >
-                  {prod.featured ? "★ Featured" : "+ Feature"}
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() => toggleProductFeatured(prod.id)}
+                    style={{
+                      border: "none",
+                      borderRadius: "8px",
+                      padding: "0.35rem 0.55rem",
+                      fontSize: "0.71rem",
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      background: prod.featured ? "#F59E0B" : "#E2E8F0",
+                      color: prod.featured ? "#FFFFFF" : "#334155"
+                    }}
+                  >
+                    {prod.featured ? "★ Featured" : "+ Feature"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleProductSpecialOffer(prod.id)}
+                    style={{
+                      border: "none",
+                      borderRadius: "8px",
+                      padding: "0.35rem 0.55rem",
+                      fontSize: "0.71rem",
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      background: prod.is_special_offer ? "#EA580C" : "#E2E8F0",
+                      color: prod.is_special_offer ? "#FFFFFF" : "#334155"
+                    }}
+                  >
+                    {prod.is_special_offer ? "🔥 Offer" : "+ Offer"}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
