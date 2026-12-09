@@ -50,7 +50,7 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
   try {
     const count = await Product.countDocuments();
-    const product_id = `p-${201 + count}`;
+    const product_id = req.body.product_id || req.body.id || `p-${201 + count}-${Date.now().toString().slice(-4)}`;
 
     const vendor = await Vendor.findOne({ vendor_id: req.body.vendor_id });
     const vendor_name = vendor?.store_name || req.body.vendor_name || "Cayman Merchant";

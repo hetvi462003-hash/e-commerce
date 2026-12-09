@@ -468,6 +468,23 @@ export const MarketplaceProvider = ({ children }) => {
     } catch (e) {}
   }, [products]);
 
+  // Real-time sync across open browser tabs (e.g. Storefront Tab -> /admin Tab)
+  useEffect(() => {
+    const handleStorageSync = (e) => {
+      try {
+        if (!e.newValue) return;
+        const parsed = JSON.parse(e.newValue);
+        if (!Array.isArray(parsed)) return;
+        if (e.key === "cb_vendors_v1") setVendors(parsed);
+        else if (e.key === "cb_products_v1") setProducts(parsed);
+        else if (e.key === "cayman_marketplace_orders") setOrders(parsed);
+        else if (e.key === "cb_complaints") setComplaints(parsed);
+      } catch (err) {}
+    };
+    window.addEventListener("storage", handleStorageSync);
+    return () => window.removeEventListener("storage", handleStorageSync);
+  }, []);
+
   // Toast notifications
   const [toast, setToast] = useState(null);
 
@@ -796,29 +813,39 @@ export const MarketplaceProvider = ({ children }) => {
   };
 
   // Add / Edit Product
-  const saveProduct = (productData) => {
+  const saveProduct = async (productData) => {
     if (productData.id) {
       // Edit
       setProducts((prev) => prev.map((p) => (p.id === productData.id ? { ...p, ...productData } : p)));
       showToast(`Updated product: ${productData.title}`);
+      try {
+        await api.updateProduct(productData.id, productData);
+      } catch (e) {}
     } else {
       // Add
       const newId = `p-${Date.now()}`;
       const newProd = {
         ...productData,
         id: newId,
+        product_id: newId,
         price_usd: Number((productData.price * KYD_TO_USD_RATE).toFixed(2)),
         status: productData.stock_count > 0 ? "active" : "out-of-stock"
       };
       setProducts((prev) => [newProd, ...prev]);
       showToast(`Added new product: ${productData.title}`);
+      try {
+        await api.createProduct(newProd);
+      } catch (e) {}
     }
   };
 
   // Delete Product
-  const deleteProduct = (productId) => {
+  const deleteProduct = async (productId) => {
     setProducts((prev) => prev.filter((p) => p.id !== productId));
     showToast("Product deleted from store catalog.", "info");
+    try {
+      await api.deleteProduct(productId);
+    } catch (e) {}
   };
 
   // Register a new Vendor Store (Subject to SuperAdmin Approval)
@@ -867,7 +894,12 @@ export const MarketplaceProvider = ({ children }) => {
     try {
       const res = await api.registerVendor(newVendor);
       if (res?.success && res.data) {
-        const synced = { ...res.data, id: res.data.vendor_id || res.data._id || newId };
+        const synced = {
+          ...newVendor,
+          ...res.data,
+          id: res.data.vendor_id || newId,
+          status: res.data.status || newVendor.status
+        };
         setVendors((prev) => prev.map((v) => (v.id === newId ? synced : v)));
         return synced;
       }

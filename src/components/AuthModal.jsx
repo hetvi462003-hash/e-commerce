@@ -92,8 +92,44 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      setDataUrl(typeof reader.result === "string" ? reader.result : "");
-      showToast(`Uploaded ${label}: ${file.name}`, "success");
+      const rawUrl = typeof reader.result === "string" ? reader.result : "";
+      // Compress images so uploaded docs fit cleanly in MongoDB, Vercel (4.5MB limit), & localStorage
+      if (file.type && file.type.startsWith("image/") && rawUrl) {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.78);
+            setDataUrl(compressed);
+          } else {
+            setDataUrl(rawUrl);
+          }
+          showToast(`Uploaded ${label}: ${file.name}`, "success");
+        };
+        img.onerror = () => {
+          setDataUrl(rawUrl);
+          showToast(`Uploaded ${label}: ${file.name}`, "success");
+        };
+        img.src = rawUrl;
+      } else {
+        setDataUrl(rawUrl);
+        showToast(`Uploaded ${label}: ${file.name}`, "success");
+      }
     };
     reader.readAsDataURL(file);
   };
