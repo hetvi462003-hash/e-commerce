@@ -241,24 +241,26 @@ export default function RoleBanner({ setActiveTab }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "1rem"
+            flexWrap: "nowrap",
+            whiteSpace: "nowrap",
+            overflowX: "auto",
+            gap: "0.75rem"
           }}
         >
           {/* Left: Merchant Store Identity */}
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", color: "#00E5C9", fontWeight: 800 }}>
-              <Store size={16} />
-              <span>Merchant Workspace</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "#00E5C9", fontWeight: 800 }}>
+              <Store size={15} />
+              <span className="admin-compact-hide">Merchant Workspace</span>
             </div>
 
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", background: "rgba(0, 229, 201, 0.08)", border: "1px solid rgba(0, 229, 201, 0.25)", padding: "0.25rem 0.75rem", borderRadius: "8px" }}>
-              <span style={{ color: "#94A3B8", fontSize: "0.76rem" }}>Active Store:</span>
-              <span style={{ color: "#FFFFFF", fontSize: "0.78rem", fontWeight: 700 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", background: "rgba(0, 229, 201, 0.08)", border: "1px solid rgba(0, 229, 201, 0.25)", padding: "0.22rem 0.65rem", borderRadius: "8px" }}>
+              <span className="admin-compact-hide" style={{ color: "#94A3B8", fontSize: "0.74rem" }}>Active Store:</span>
+              <span style={{ color: "#FFFFFF", fontSize: "0.76rem", fontWeight: 700 }}>
                 {activeVendor?.store_name} ({activeVendor?.district})
               </span>
               {activeVendor?.status === "pending_approval" && (
-                <span style={{ background: "#F59E0B", color: "#000", fontSize: "0.68rem", fontWeight: 800, padding: "0.1rem 0.4rem", borderRadius: "4px" }}>
+                <span style={{ background: "#F59E0B", color: "#000", fontSize: "0.66rem", fontWeight: 800, padding: "0.1rem 0.4rem", borderRadius: "4px" }}>
                   Pending Review
                 </span>
               )}
@@ -266,11 +268,11 @@ export default function RoleBanner({ setActiveTab }) {
           </div>
 
           {/* Right: Balance & Actions */}
-          <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
-            <div style={{ fontSize: "0.78rem", color: "#94A3B8" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexShrink: 0 }}>
+            <div className="admin-compact-hide" style={{ fontSize: "0.76rem", color: "#94A3B8" }}>
               Upload Quota: <strong style={{ color: "#00E5C9" }}>{products.filter((p) => p.vendor_id === activeVendor?.id).length} / {activeVendor?.product_limit || 25}</strong>
             </div>
-            <div style={{ fontSize: "0.78rem", color: "#94A3B8" }}>
+            <div className="admin-compact-hide" style={{ fontSize: "0.76rem", color: "#94A3B8" }}>
               Commission: <strong style={{ color: "#10B981" }}>0%</strong>
             </div>
 
@@ -339,23 +341,25 @@ export default function RoleBanner({ setActiveTab }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "1rem"
+          flexWrap: "nowrap",
+          whiteSpace: "nowrap",
+          overflowX: "auto",
+          gap: "0.75rem"
         }}
       >
         {/* Left: Admin Identity */}
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", color: "#FBBF24", fontWeight: 800 }}>
-            <ShieldCheck size={16} />
+        <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexShrink: 0 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "#FBBF24", fontWeight: 800 }}>
+            <ShieldCheck size={15} />
             <span>Platform Admin Console</span>
           </div>
-          <span style={{ color: "#94A3B8", fontSize: "0.75rem" }}>
+          <span className="admin-compact-hide" style={{ color: "#94A3B8", fontSize: "0.74rem" }}>
             Grand Cayman Marketplace Operational • SuperAdmin Session
           </span>
         </div>
 
         {/* Right: Actions */}
-        <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexShrink: 0 }}>
           <button
             onClick={handleViewCustomerStore}
             style={{

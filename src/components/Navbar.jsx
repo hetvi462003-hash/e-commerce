@@ -337,7 +337,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
             </div>
 
             {/* Customer Navigation Icons: Sell With Us, Support, Account, Wishlist, Cart, Burger Menu (Last) */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexShrink: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexShrink: 0, whiteSpace: "nowrap" }}>
               
               {/* Highlighted Sell With Us CTA (Like Amazon / Reference Site) */}
               <button
@@ -346,15 +346,17 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 style={{
                   background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
                   color: "#FFFFFF",
-                  padding: "0.45rem 0.9rem",
+                  padding: "0.42rem 0.82rem",
                   borderRadius: "999px",
-                  fontSize: "0.8rem",
+                  fontSize: "0.78rem",
                   fontWeight: 800,
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "0.35rem",
                   border: "none",
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                   boxShadow: "0 3px 10px rgba(249, 115, 22, 0.28)"
                 }}
               >
@@ -370,13 +372,15 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 style={{
                   background: "#F3F5F8",
                   color: "#334155",
-                  padding: "0.45rem 0.85rem",
+                  padding: "0.42rem 0.78rem",
                   borderRadius: "999px",
-                  fontSize: "0.8rem",
+                  fontSize: "0.78rem",
                   fontWeight: 700,
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "0.35rem",
+                  gap: "0.32rem",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                   border: "1px solid rgba(15, 23, 42, 0.06)",
                   cursor: "pointer"
                 }}
@@ -739,31 +743,32 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
 
       {/* Main Container for non-customers (Vendor & Admin Light Theme) */}
       {!isCustomer && (
-        <div className="container" style={{ padding: "0.85rem 1.75rem" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1.5rem" }}>
+        <div className="container" style={{ maxWidth: "1360px", padding: "0.75rem 1.1rem" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.85rem", flexWrap: "nowrap" }}>
 
-            {/* Brand Logo & Context Badge */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+            {/* Brand Logo */}
+            <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
               <div
                 onClick={() => setActiveTab(userRole === "vendor" ? "vendor-dashboard" : "admin-dashboard")}
-                style={{ display: "flex", alignItems: "center", gap: "0.6rem", cursor: "pointer" }}
+                style={{ display: "flex", alignItems: "center", gap: "0.55rem", cursor: "pointer" }}
               >
                 <div style={{
                   background: "#0F172A",
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "10px",
+                  width: "34px",
+                  height: "34px",
+                  borderRadius: "9px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: userRole === "vendor" ? "#00E5C9" : "#F59E0B"
+                  color: userRole === "vendor" ? "#00E5C9" : "#F59E0B",
+                  flexShrink: 0
                 }}>
-                  <ShoppingBag size={20} />
+                  <ShoppingBag size={18} />
                 </div>
-                <div>
+                <div style={{ whiteSpace: "nowrap" }}>
                   <div style={{
                     fontFamily: "var(--font-heading)",
-                    fontSize: "1.25rem",
+                    fontSize: "1.08rem",
                     fontWeight: 900,
                     color: "#0F172A",
                     lineHeight: 1,
@@ -772,7 +777,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     CAYMAN<span style={{ color: "#00A896" }}> MARKETPLACE</span>
                   </div>
                   <div style={{
-                    fontSize: "0.65rem",
+                    fontSize: "0.6rem",
                     color: "#64748B",
                     fontWeight: 800,
                     letterSpacing: "0.06em",
@@ -782,46 +787,31 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   </div>
                 </div>
               </div>
-
-              {/* Status Badge */}
-              <span style={{
-                background: userRole === "vendor" ? "#F0FDFA" : "#FFFBEB",
-                color: userRole === "vendor" ? "#0D9488" : "#B45309",
-                border: userRole === "vendor" ? "1px solid #CCFBF1" : "1px solid #FEF3C7",
-                padding: "0.25rem 0.65rem",
-                borderRadius: "999px",
-                fontSize: "0.74rem",
-                fontWeight: 800,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.3rem"
-              }}>
-                {userRole === "vendor" ? <Store size={12} /> : <ShieldCheck size={12} />}
-                <span>{userRole === "vendor" ? "Vendor Partner" : "SuperAdmin"}</span>
-              </span>
             </div>
 
             {/* Vendor Portal Navigation Links */}
             {userRole === "vendor" && (
-              <nav className="desktop-nav-links" style={{ display: "flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap", marginLeft: "auto" }}>
+              <nav className="desktop-nav-links hide-scrollbar" style={{ display: "flex", alignItems: "center", gap: "0.25rem", flexWrap: "nowrap", overflowX: "auto", marginLeft: "auto" }}>
                 <button
                   onClick={() => setActiveTab("vendor-dashboard")}
                   style={{
                     background: activeTab === "vendor-dashboard" ? "#F0FDFA" : "transparent",
                     color: activeTab === "vendor-dashboard" ? "#0D9488" : "#334155",
                     fontWeight: activeTab === "vendor-dashboard" ? 800 : 600,
-                    fontSize: "0.86rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.82rem",
+                    padding: "0.4rem 0.7rem",
                     borderRadius: "10px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     border: activeTab === "vendor-dashboard" ? "1px solid #99F6E4" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.15s ease"
                   }}
                 >
-                  <LayoutDashboard size={15} /> Dashboard
+                  <LayoutDashboard size={14} /> Dashboard
                 </button>
 
                 <button
@@ -830,18 +820,20 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     background: activeTab === "vendor-products" ? "#F0FDFA" : "transparent",
                     color: activeTab === "vendor-products" ? "#0D9488" : "#334155",
                     fontWeight: activeTab === "vendor-products" ? 800 : 600,
-                    fontSize: "0.86rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.82rem",
+                    padding: "0.4rem 0.7rem",
                     borderRadius: "10px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     border: activeTab === "vendor-products" ? "1px solid #99F6E4" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.15s ease"
                   }}
                 >
-                  <Package size={15} /> Products
+                  <Package size={14} /> Products
                 </button>
 
                 <button
@@ -850,20 +842,22 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     background: activeTab === "vendor-orders" ? "#F0FDFA" : "transparent",
                     color: activeTab === "vendor-orders" ? "#0D9488" : "#334155",
                     fontWeight: activeTab === "vendor-orders" ? 800 : 600,
-                    fontSize: "0.86rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.82rem",
+                    padding: "0.4rem 0.7rem",
                     borderRadius: "10px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     border: activeTab === "vendor-orders" ? "1px solid #99F6E4" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.15s ease"
                   }}
                 >
-                  <Package size={15} /> Orders
+                  <Package size={14} /> Orders
                   {vendorPendingOrders > 0 && (
-                    <span style={{ background: "#F59E0B", color: "#FFFFFF", fontSize: "0.72rem", borderRadius: "10px", padding: "0.15rem 0.45rem", fontWeight: 900 }}>
+                    <span style={{ background: "#F59E0B", color: "#FFFFFF", fontSize: "0.7rem", borderRadius: "10px", padding: "0.12rem 0.42rem", fontWeight: 900 }}>
                       {vendorPendingOrders}
                     </span>
                   )}
@@ -875,20 +869,22 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     background: activeTab === "vendor-inquiries" ? "#F0FDFA" : "transparent",
                     color: activeTab === "vendor-inquiries" ? "#0D9488" : "#334155",
                     fontWeight: activeTab === "vendor-inquiries" ? 800 : 600,
-                    fontSize: "0.86rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.82rem",
+                    padding: "0.4rem 0.7rem",
                     borderRadius: "10px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     border: activeTab === "vendor-inquiries" ? "1px solid #99F6E4" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.15s ease"
                   }}
                 >
-                  <MessageSquare size={15} /> Messages
+                  <MessageSquare size={14} /> Messages
                   {vendorOpenInquiries > 0 && (
-                    <span style={{ background: "#0284C7", color: "#FFFFFF", fontSize: "0.72rem", borderRadius: "10px", padding: "0.15rem 0.45rem", fontWeight: 900 }}>
+                    <span style={{ background: "#0284C7", color: "#FFFFFF", fontSize: "0.7rem", borderRadius: "10px", padding: "0.12rem 0.42rem", fontWeight: 900 }}>
                       {vendorOpenInquiries}
                     </span>
                   )}
@@ -900,18 +896,20 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     background: activeTab === "vendor-profile" ? "#F0FDFA" : "transparent",
                     color: activeTab === "vendor-profile" ? "#0D9488" : "#334155",
                     fontWeight: activeTab === "vendor-profile" ? 800 : 600,
-                    fontSize: "0.86rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.82rem",
+                    padding: "0.4rem 0.7rem",
                     borderRadius: "10px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     border: activeTab === "vendor-profile" ? "1px solid #99F6E4" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.15s ease"
                   }}
                 >
-                  <Settings size={15} /> Store Profile
+                  <Settings size={14} /> Store Profile
                 </button>
 
                 <button
@@ -920,18 +918,20 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     background: activeTab === "vendor-reviews" ? "#F0FDFA" : "transparent",
                     color: activeTab === "vendor-reviews" ? "#0D9488" : "#334155",
                     fontWeight: activeTab === "vendor-reviews" ? 800 : 600,
-                    fontSize: "0.86rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.82rem",
+                    padding: "0.4rem 0.7rem",
                     borderRadius: "10px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     border: activeTab === "vendor-reviews" ? "1px solid #99F6E4" : "1px solid transparent",
                     cursor: "pointer",
                     transition: "all 0.15s ease"
                   }}
                 >
-                  <Star size={15} /> Reviews
+                  <Star size={14} /> Reviews
                 </button>
 
                 {/* Back to Customer Marketplace */}
@@ -945,36 +945,38 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     border: "1px solid #E2E8F0",
                     color: "#0F172A",
                     fontWeight: 700,
-                    fontSize: "0.82rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.78rem",
+                    padding: "0.4rem 0.72rem",
                     borderRadius: "8px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     cursor: "pointer",
                     transition: "all 0.15s ease",
-                    marginLeft: "0.5rem"
+                    marginLeft: "0.25rem"
                   }}
                   title="View Customer Storefront"
                 >
                   <span>Storefront</span>
-                  <ExternalLink size={13} />
+                  <ExternalLink size={12} />
                 </button>
               </nav>
             )}
 
-            {/* Admin Navigation Links */}
+            {/* Admin Navigation Links (Single Row, Never Wraps on Zoom) */}
             {userRole === "admin" && (
-              <nav className="desktop-nav-links" style={{ display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap", marginLeft: "auto" }}>
+              <nav className="desktop-nav-links hide-scrollbar" style={{ display: "flex", alignItems: "center", gap: "0.2rem", flexWrap: "nowrap", overflowX: "auto", marginLeft: "auto" }}>
                 {[
-                  { id: "admin-dashboard", label: "Overview", icon: <LayoutDashboard size={14} /> },
-                  { id: "admin-vendors", label: "Vendors", icon: <Store size={14} />, badge: vendorAlertsCount, badgeBg: "#DC2626" },
-                  { id: "admin-homepage", label: "Featured & Offers", icon: <Sparkles size={14} /> },
-                  { id: "admin-coupons", label: "Coupons", icon: <Tag size={14} /> },
-                  { id: "admin-banners", label: "Banners", icon: <ImageIcon size={14} /> },
-                  { id: "admin-orders", label: "Orders", icon: <Package size={14} /> },
-                  { id: "admin-reviews", label: "Reviews", icon: <Star size={14} />, badge: flaggedCount, badgeBg: "#EF4444" },
-                  { id: "admin-reports", label: "Reports", icon: <BarChart3 size={14} /> }
+                  { id: "admin-dashboard", label: "Overview", icon: <LayoutDashboard size={13} /> },
+                  { id: "admin-vendors", label: "Vendors", icon: <Store size={13} />, badge: vendorAlertsCount, badgeBg: "#DC2626" },
+                  { id: "admin-homepage", label: "Featured & Offers", icon: <Sparkles size={13} /> },
+                  { id: "admin-coupons", label: "Coupons", icon: <Tag size={13} /> },
+                  { id: "admin-banners", label: "Banners", icon: <ImageIcon size={13} /> },
+                  { id: "admin-orders", label: "Orders", icon: <Package size={13} /> },
+                  { id: "admin-reviews", label: "Reviews", icon: <Star size={13} />, badge: flaggedCount, badgeBg: "#EF4444" },
+                  { id: "admin-reports", label: "Reports", icon: <BarChart3 size={13} /> }
                 ].map((item) => {
                   const isActive = activeTab === item.id;
                   return (
@@ -985,12 +987,14 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                         background: isActive ? "#FFFBEB" : "transparent",
                         color: isActive ? "#B45309" : "#334155",
                         fontWeight: isActive ? 800 : 600,
-                        fontSize: "0.82rem",
-                        padding: "0.45rem 0.72rem",
-                        borderRadius: "10px",
+                        fontSize: "0.78rem",
+                        padding: "0.4rem 0.58rem",
+                        borderRadius: "9px",
                         display: "inline-flex",
                         alignItems: "center",
-                        gap: "0.32rem",
+                        gap: "0.28rem",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
                         border: isActive ? "1px solid #FDE68A" : "1px solid transparent",
                         cursor: "pointer",
                         transition: "all 0.15s ease"
@@ -998,7 +1002,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     >
                       {item.icon} {item.label}
                       {item.badge > 0 && (
-                        <span style={{ background: item.badgeBg, color: "#FFFFFF", fontSize: "0.68rem", borderRadius: "999px", padding: "0.08rem 0.42rem", fontWeight: 900 }}>
+                        <span style={{ background: item.badgeBg, color: "#FFFFFF", fontSize: "0.66rem", borderRadius: "999px", padding: "0.06rem 0.38rem", fontWeight: 900 }}>
                           {item.badge}
                         </span>
                       )}
@@ -1017,20 +1021,22 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     border: "1px solid #E2E8F0",
                     color: "#0F172A",
                     fontWeight: 700,
-                    fontSize: "0.82rem",
-                    padding: "0.45rem 0.85rem",
+                    fontSize: "0.78rem",
+                    padding: "0.4rem 0.72rem",
                     borderRadius: "8px",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.35rem",
+                    gap: "0.3rem",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                     cursor: "pointer",
                     transition: "all 0.15s ease",
-                    marginLeft: "0.35rem"
+                    marginLeft: "0.25rem"
                   }}
                   title="View Customer Storefront"
                 >
                   <span>Storefront</span>
-                  <ExternalLink size={13} />
+                  <ExternalLink size={12} />
                 </button>
               </nav>
             )}
@@ -1068,11 +1074,11 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 }
               }}
               style={{
-                background: (isMobileMenuOpen || isAccountDrawerOpen) ? "rgba(0, 229, 201, 0.2)" : "rgba(255, 255, 255, 0.08)",
-                border: (isMobileMenuOpen || isAccountDrawerOpen) ? "1.5px solid #00E5C9" : "1px solid rgba(255, 255, 255, 0.15)",
-                color: (isMobileMenuOpen || isAccountDrawerOpen) ? "#00E5C9" : "#FFFFFF",
-                padding: "0.55rem 0.75rem",
-                borderRadius: "12px",
+                background: (isMobileMenuOpen || isAccountDrawerOpen) ? "#F0FDFA" : "#F8FAFC",
+                border: (isMobileMenuOpen || isAccountDrawerOpen) ? "1.5px solid #0D9488" : "1px solid #CBD5E1",
+                color: (isMobileMenuOpen || isAccountDrawerOpen) ? "#0D9488" : "#0F172A",
+                padding: "0.5rem 0.7rem",
+                borderRadius: "10px",
                 cursor: "pointer",
                 display: "inline-flex",
                 alignItems: "center",
