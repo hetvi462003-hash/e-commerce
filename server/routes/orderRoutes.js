@@ -64,12 +64,15 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
   try {
     const {
-      fulfillment_type, // 'Collection at Stall' | 'Island Courier Delivery'
+      order_id: requestedOrderId,
+      fulfillment_type, // 'Direct WhatsApp'
       type, // legacy fallback
       customer_name,
       customer_phone,
       customer_email,
       delivery_address,
+      coupon_code,
+      discount_amount,
       special_notes,
       items // [{ product_id, title, price, qty, variations, image }]
     } = req.body;
@@ -78,7 +81,7 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ success: false, message: "Cart items are required" });
     }
 
-    const effectiveFulfillment = fulfillment_type || (type === "COD" ? "Island Courier Delivery" : "Collection at Stall");
+    const effectiveFulfillment = fulfillment_type || (type === "COD" ? "Island Courier Delivery" : "Direct WhatsApp");
 
     // Group items by vendor
     const vendorGrouped = {};
@@ -91,7 +94,7 @@ router.post("/", async (req, res) => {
 
     const createdOrders = [];
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const baseOrderId = `CB-${randomSuffix}`;
+    const baseOrderId = requestedOrderId || `CB-${randomSuffix}`;
 
     const CENTRAL_WHATSAPP = "13459492299";
     const toWaNumber = (phone) => {
@@ -110,9 +113,14 @@ router.post("/", async (req, res) => {
       const vendor = await Vendor.findOne({ vendor_id: vId });
       const subOrderId = Object.keys(vendorGrouped).length > 1 ? `${baseOrderId}-${index++}` : baseOrderId;
 
-      const subTotal = vendorItems.reduce((acc, curr) => acc + curr.price * curr.qty, 0);
-      const commissionRate = vendor?.commission_rate || 0.10;
-      const commissionAmount = Number((subTotal * commissionRate).toFixed(2));
+      const rawSubTotal = vendorItems.reduce((acc, curr) => acc + curr.price * curr.qty, 0);
+      const totalCartRaw = items.reduce((acc, ci) => acc + ci.price * ci.qty, 0) || rawSubTotal || 1;
+      const appliedDiscount = Number(discount_amount) > 0
+        ? Number(((rawSubTotal / totalCartRaw) * Number(discount_amount)).toFixed(2))
+        : 0;
+      const subTotal = Math.max(0, Number((rawSubTotal - appliedDiscount).toFixed(2)));
+      const commissionRate = 0;
+      const commissionAmount = 0;
 
       // Build WhatsApp Pre-filled message
       const itemsListText = vendorItems
@@ -127,15 +135,14 @@ Store: ${vendor?.store_name || "Cayman Island Store"}
 *Customer Details:*
 Name: ${customer_name}
 Phone: ${customer_phone}
-${customer_email ? `Email: ${customer_email}\n` : ""}Fulfillment: ${effectiveFulfillment}
-${effectiveFulfillment === "Island Courier Delivery" ? `Delivery Address: ${delivery_address || "Provided via chat"}\n` : `Pickup Location: ${vendor?.address || vendor?.store_name}\n`}
+${customer_email ? `Email: ${customer_email}\n` : ""}${delivery_address ? `Location / District: ${delivery_address}\n` : ""}
 *Items Ordered:*
 ${itemsListText}
-
+${coupon_code && appliedDiscount > 0 ? `\nPromo Applied (${coupon_code}): -$${appliedDiscount.toFixed(2)} KYD` : ""}
 *Total Due:* $${subTotal.toFixed(2)} KYD
 ${special_notes ? `\n*Notes:* ${special_notes}` : ""}
 
-Please confirm receipt and let me know the collection / delivery ETA. Thank you!`;
+Please confirm availability and next steps. Thank you!`;
 
       // If testing with Indian phone or specific target_whatsapp provided
       const cleanPhone = toWaNumber(customer_phone);
@@ -163,14 +170,17 @@ Please confirm receipt and let me know the collection / delivery ETA. Thank you!
           image: ci.image || "",
           vendor_id: vId
         })),
+        subtotal_amount: rawSubTotal,
+        discount_amount: appliedDiscount,
+        coupon_code: coupon_code || "",
         total_amount: subTotal,
         commission_amount: commissionAmount,
         currency: "KYD",
         status: "New", // 9 Client statuses: New, Contacted, Confirmed, Awaiting Payment, Processing, Ready for Collection, Out for Delivery, Completed, Cancelled
         payment_status: "Pending", // Pending, Partially Paid, Paid, Refunded
-        payment_method: effectiveFulfillment === "Island Courier Delivery" ? "Cash on Delivery" : "Cash on Collection",
-        delivery_address: effectiveFulfillment === "Island Courier Delivery" ? delivery_address : null,
-        pickup_location: effectiveFulfillment === "Collection at Stall" ? (vendor?.address || `${vendor?.district}, Grand Cayman`) : null,
+        payment_method: req.body.payment_method || "Direct WhatsApp Arrangement",
+        delivery_address: delivery_address || null,
+        pickup_location: vendor?.address || `${vendor?.district || "Grand Cayman"}`,
         special_notes,
         whatsapp_message: waText,
         whatsapp_url: whatsappUrl,

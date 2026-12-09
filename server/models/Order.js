@@ -23,12 +23,15 @@ const orderSchema = new mongoose.Schema(
     customer_email: { type: String, default: "" },
     fulfillment_type: {
       type: String,
-      enum: ["Collection at Stall", "Island Courier Delivery"],
-      default: "Collection at Stall"
+      enum: ["Direct WhatsApp", "Store Pickup", "Collection at Stall", "Island Courier Delivery"],
+      default: "Direct WhatsApp"
     },
     // Backwards-compatibility with legacy type
     type: { type: String, default: "PICKUP" },
     items: [orderItemSchema],
+    subtotal_amount: { type: Number, default: 0 },
+    discount_amount: { type: Number, default: 0 },
+    coupon_code: { type: String, default: "" },
     total_amount: { type: Number, required: true },
     commission_amount: { type: Number, default: 0 },
     currency: { type: String, default: "KYD" },
@@ -57,8 +60,8 @@ const orderSchema = new mongoose.Schema(
     // Client Specified Payment Methods (Manual Tracking)
     payment_method: {
       type: String,
-      enum: ["Cash on Collection", "Cash on Delivery", "Local Bank Transfer", "Other", "Pending"],
-      default: "Pending"
+      enum: ["Direct WhatsApp Arrangement", "Cash on Collection", "Cash on Delivery", "Local Bank Transfer", "Other", "Pending"],
+      default: "Direct WhatsApp Arrangement"
     },
     delivery_address: { type: String, default: null },
     pickup_location: { type: String, default: null },

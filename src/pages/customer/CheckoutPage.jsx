@@ -167,7 +167,7 @@ export default function CheckoutPage({ setActiveTab }) {
       : `${district}, Grand Cayman`;
 
     const createdOrders = placeOrder({
-      fulfillment_type: "Store Pickup",
+      fulfillment_type: "Direct WhatsApp",
       type: "PICKUP",
       customer_name: customerName.trim(),
       customer_phone: formattedPhone,

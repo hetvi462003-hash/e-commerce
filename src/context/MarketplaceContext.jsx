@@ -635,8 +635,8 @@ export const MarketplaceProvider = ({ children }) => {
 
       // Target WhatsApp recipient: Directly route to this specific vendor/shopkeeper's WhatsApp phone number!
       let targetWhatsApp = CENTRAL_MARKETPLACE_WHATSAPP;
-      if (vendorObj?.phone || vendorObj?.whatsapp) {
-        targetWhatsApp = toWhatsAppWaMeNumber(vendorObj.phone || vendorObj.whatsapp);
+      if (vendorObj?.phone || vendorObj?.whatsapp_number || vendorObj?.whatsapp) {
+        targetWhatsApp = toWhatsAppWaMeNumber(vendorObj.phone || vendorObj.whatsapp_number || vendorObj.whatsapp);
       } else if (orderData.target_whatsapp) {
         targetWhatsApp = toWhatsAppWaMeNumber(orderData.target_whatsapp);
       } else if (orderData.customer_phone) {
@@ -706,6 +706,7 @@ export const MarketplaceProvider = ({ children }) => {
     // Sync to MongoDB backend in background
     try {
       api.placeOrder({
+        order_id: orderId,
         fulfillment_type: effectiveFulfillment,
         type: effectiveFulfillment === "Island Courier Delivery" ? "COD" : "PICKUP",
         customer_name: orderData.customer_name,
@@ -714,6 +715,9 @@ export const MarketplaceProvider = ({ children }) => {
         country_code: orderData.country_code,
         customer_email: orderData.customer_email,
         delivery_address: orderData.delivery_address,
+        coupon_code: orderData.coupon_code || "",
+        discount_amount: Number(orderData.discount_amount) || 0,
+        payment_method: orderData.payment_method || "Direct WhatsApp Arrangement",
         special_notes: orderData.special_notes,
         items: cart.map((ci) => ({
           product_id: ci.product.id,
@@ -1312,6 +1316,9 @@ export const MarketplaceProvider = ({ children }) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, featured: !currentlyFeatured } : p))
     );
+    try {
+      api.updateProduct(productId, { featured: !currentlyFeatured, is_featured: !currentlyFeatured });
+    } catch (e) {}
     showToast(
       !currentlyFeatured
         ? `"${target.title}" added to Homepage Featured section!`
@@ -1328,6 +1335,9 @@ export const MarketplaceProvider = ({ children }) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, is_special_offer: !currentlyOffer } : p))
     );
+    try {
+      api.updateProduct(productId, { is_special_offer: !currentlyOffer });
+    } catch (e) {}
     showToast(
       !currentlyOffer
         ? `"${target.title}" added to Special Offers!`

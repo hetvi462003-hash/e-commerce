@@ -17,11 +17,14 @@ const productSchema = new mongoose.Schema(
     },
     images: [{ type: String }],
     category_id: { type: String, required: true },
+    category_name: { type: String, default: "" },
     status: {
       type: String,
       enum: ["active", "hidden", "out-of-stock"],
       default: "active"
     },
+    featured: { type: Boolean, default: false },
+    is_special_offer: { type: Boolean, default: false },
     is_featured: { type: Boolean, default: false },
     is_sponsored: { type: Boolean, default: false },
     badge: { type: String, default: "" }
