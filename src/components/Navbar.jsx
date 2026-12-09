@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useMarketplace } from "../context/MarketplaceContext";
 import AccountDrawer from "./AccountDrawer";
 import {
@@ -62,6 +62,17 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
   const [isListening, setIsListening] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [hoveredMegaCatId, setHoveredMegaCatId] = useState("cat-1");
+  const megaMenuTimeoutRef = useRef(null);
+
+  const openMegaMenu = () => {
+    if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
+    setIsMegaMenuOpen(true);
+  };
+
+  const closeMegaMenuWithDelay = () => {
+    if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
+    megaMenuTimeoutRef.current = setTimeout(() => setIsMegaMenuOpen(false), 180);
+  };
 
   // 🎙️ Voice Search recognition handler
   const handleVoiceSearch = () => {
@@ -498,116 +509,118 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
             borderBottom: "1px solid #E5E7EB",
             position: "relative"
           }}
-          onMouseLeave={() => setIsMegaMenuOpen(false)}
         >
           <div
             className="container"
-            style={{
-              padding: "0.45rem 1.25rem",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "0.65rem",
-              overflowX: "auto",
-              whiteSpace: "nowrap"
-            }}
+            style={{ position: "relative" }}
+            onMouseLeave={closeMegaMenuWithDelay}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              {/* All Categories Mega-Menu Trigger */}
-              <button
-                type="button"
-                onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)}
-                onMouseEnter={() => setIsMegaMenuOpen(true)}
-                style={{
-                  background: isMegaMenuOpen ? "#0F172A" : "#F8FAFC",
-                  color: isMegaMenuOpen ? "#FFFFFF" : "#0F172A",
-                  padding: "0.38rem 0.9rem",
-                  borderRadius: "999px",
-                  fontSize: "0.82rem",
-                  fontWeight: 800,
-                  border: "1px solid #CBD5E1",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.35rem"
-                }}
-              >
-                <Grid size={14} color={isMegaMenuOpen ? "#00E5C9" : "#F97316"} />
-                <span>All Categories</span>
-                <ChevronDown size={14} />
-              </button>
-
-              <button
-                onClick={() => {
-                  setIsMegaMenuOpen(false);
-                  setActiveTab("home");
-                }}
-                style={{
-                  background: activeTab === "home" ? "#0F172A" : "transparent",
-                  color: activeTab === "home" ? "#FFFFFF" : "#334155",
-                  padding: "0.35rem 0.85rem",
-                  borderRadius: "999px",
-                  fontSize: "0.82rem",
-                  fontWeight: 700,
-                  border: "none",
-                  cursor: "pointer"
-                }}
-              >
-                Home
-              </button>
-            </div>
-
-            {showSpecialOffers && (
-              <button
-                onClick={() => {
-                  setIsMegaMenuOpen(false);
-                  setActiveTab("home");
-                  setTimeout(() => {
-                    const el = document.getElementById("special-offers-section");
-                    if (el) el.scrollIntoView({ behavior: "smooth" });
-                  }, 100);
-                }}
-                style={{
-                  background: "#FEF2F2",
-                  color: "#DC2626",
-                  padding: "0.32rem 0.8rem",
-                  borderRadius: "999px",
-                  fontSize: "0.78rem",
-                  fontWeight: 800,
-                  border: "1px solid #FECACA",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.3rem",
-                  flexShrink: 0
-                }}
-              >
-                <span>🔥 Flash Deals & Offers</span>
-              </button>
-            )}
-          </div>
-
-          {/* 2-Level Mega-Menu Panel */}
-          {isMegaMenuOpen && (
             <div
-              className="container"
               style={{
-                position: "absolute",
-                top: "100%",
-                left: "50%",
-                transform: "translateX(-50%)",
-                width: "96%",
-                maxWidth: "920px",
-                background: "#FFFFFF",
-                borderRadius: "0 0 18px 18px",
-                border: "1px solid #E2E8F0",
-                boxShadow: "0 24px 48px rgba(15, 23, 42, 0.16)",
-                zIndex: 999,
-                display: "grid",
-                gridTemplateColumns: "260px 1fr",
-                overflow: "hidden"
+                padding: "0.45rem 1.25rem",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.65rem",
+                overflowX: "auto",
+                whiteSpace: "nowrap"
               }}
             >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                {/* All Categories Mega-Menu Trigger */}
+                <button
+                  type="button"
+                  onClick={() => (isMegaMenuOpen ? setIsMegaMenuOpen(false) : openMegaMenu())}
+                  onMouseEnter={openMegaMenu}
+                  style={{
+                    background: isMegaMenuOpen ? "#0F172A" : "#F8FAFC",
+                    color: isMegaMenuOpen ? "#FFFFFF" : "#0F172A",
+                    padding: "0.38rem 0.9rem",
+                    borderRadius: "999px",
+                    fontSize: "0.82rem",
+                    fontWeight: 800,
+                    border: "1px solid #CBD5E1",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.35rem"
+                  }}
+                >
+                  <Grid size={14} color={isMegaMenuOpen ? "#00E5C9" : "#F97316"} />
+                  <span>All Categories</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                <button
+                  onClick={() => {
+                    setIsMegaMenuOpen(false);
+                    setActiveTab("home");
+                  }}
+                  style={{
+                    background: activeTab === "home" ? "#0F172A" : "transparent",
+                    color: activeTab === "home" ? "#FFFFFF" : "#334155",
+                    padding: "0.35rem 0.85rem",
+                    borderRadius: "999px",
+                    fontSize: "0.82rem",
+                    fontWeight: 700,
+                    border: "none",
+                    cursor: "pointer"
+                  }}
+                >
+                  Home
+                </button>
+              </div>
+
+              {showSpecialOffers && (
+                <button
+                  onClick={() => {
+                    setIsMegaMenuOpen(false);
+                    setActiveTab("home");
+                    setTimeout(() => {
+                      const el = document.getElementById("special-offers-section");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    }, 100);
+                  }}
+                  style={{
+                    background: "#FEF2F2",
+                    color: "#DC2626",
+                    padding: "0.32rem 0.8rem",
+                    borderRadius: "999px",
+                    fontSize: "0.78rem",
+                    fontWeight: 800,
+                    border: "1px solid #FECACA",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.3rem",
+                    flexShrink: 0
+                  }}
+                >
+                  <span>🔥 Flash Deals & Offers</span>
+                </button>
+              )}
+            </div>
+
+            {/* 2-Level Mega-Menu Panel (Aligned directly under All Categories trigger) */}
+            {isMegaMenuOpen && (
+              <div
+                onMouseEnter={openMegaMenu}
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  left: "1.25rem",
+                  right: "1.25rem",
+                  maxWidth: "900px",
+                  background: "#FFFFFF",
+                  borderRadius: "0 0 18px 18px",
+                  border: "1px solid #E2E8F0",
+                  boxShadow: "0 24px 48px rgba(15, 23, 42, 0.16)",
+                  zIndex: 999,
+                  display: "grid",
+                  gridTemplateColumns: "minmax(160px, 250px) 1fr",
+                  overflow: "hidden"
+                }}
+              >
               {/* Left: Main Categories */}
               <div style={{ background: "#F8FAFC", borderRight: "1px solid #E2E8F0", padding: "0.75rem", maxHeight: "420px", overflowY: "auto" }}>
                 {categories.map((cat) => {
@@ -700,7 +713,8 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 )}
               </div>
             </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
