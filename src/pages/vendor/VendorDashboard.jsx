@@ -109,6 +109,22 @@ export default function VendorDashboard({ setActiveTab, setSelectedVendor }) {
                   <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#F59E0B", boxShadow: "0 0 8px #F59E0B" }} />
                   ⏳ Pending SuperAdmin Review
                 </span>
+              ) : activeVendor.status === "blocked" || activeVendor.status === "rejected" ? (
+                <span style={{
+                  background: "rgba(239, 68, 68, 0.15)",
+                  border: "1px solid rgba(239, 68, 68, 0.4)",
+                  color: "#FCA5A5",
+                  fontSize: "0.76rem",
+                  fontWeight: 800,
+                  padding: "0.28rem 0.75rem",
+                  borderRadius: "999px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem"
+                }}>
+                  <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#EF4444" }} />
+                  {activeVendor.status === "blocked" ? "Suspended by SuperAdmin" : "Application Rejected"}
+                </span>
               ) : (
                 <span style={{
                   background: "rgba(16, 185, 129, 0.15)",
@@ -123,7 +139,7 @@ export default function VendorDashboard({ setActiveTab, setSelectedVendor }) {
                   gap: "0.35rem"
                 }}>
                   <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10B981", boxShadow: "0 0 8px #10B981" }} />
-                  Store Open & Active
+                  Store Open &amp; Active
                 </span>
               )}
 

@@ -364,7 +364,7 @@ export const MarketplaceProvider = ({ children }) => {
     } catch (e) {}
   }, [complaints]);
 
-  // Fetch live collections from MongoDB on mount
+  // Fetch live collections from MongoDB on mount & whenever browser tab regains focus
   useEffect(() => {
     const fetchMongoData = async () => {
       try {
@@ -383,10 +383,17 @@ export const MarketplaceProvider = ({ children }) => {
             const merged = remoteMapped.map((rv) => {
               const lv = localById.get(rv.id);
               if (!lv) return rv;
+              // Respect admin status transitions from either MongoDB or localStorage (never revert active/blocked/rejected back to pending_approval)
+              const resolvedStatus =
+                lv.status === "pending_approval" && rv.status && rv.status !== "pending_approval"
+                  ? rv.status
+                  : (lv.status || rv.status);
+              const resolvedVerified =
+                Boolean(rv.verified) || (lv.verified !== undefined ? lv.verified : false);
               return {
                 ...rv,
-                status: lv.status || rv.status,
-                verified: lv.verified !== undefined ? lv.verified : rv.verified,
+                status: resolvedStatus,
+                verified: resolvedVerified,
                 registered_business_name: lv.registered_business_name || rv.registered_business_name,
                 email_verified: lv.email_verified ?? rv.email_verified,
                 storefront_photo: lv.storefront_photo || rv.storefront_photo,
@@ -438,6 +445,8 @@ export const MarketplaceProvider = ({ children }) => {
       }
     };
     fetchMongoData();
+    window.addEventListener("focus", fetchMongoData);
+    return () => window.removeEventListener("focus", fetchMongoData);
   }, []);
 
   // Save orders, vendors, & products to localStorage on change
