@@ -24,6 +24,7 @@ export default function VendorDashboard({ setActiveTab, setSelectedVendor }) {
     orders,
     products,
     reviews = [],
+    inquiries = [],
     formatPrice,
     showToast
   } = useMarketplace();
@@ -49,6 +50,7 @@ export default function VendorDashboard({ setActiveTab, setSelectedVendor }) {
     .reduce((acc, o) => acc + o.total_amount, 0);
 
   const vendorReviews = reviews.filter((r) => r.vendor_id === activeVendor.id);
+  const unreadInquiries = inquiries.filter((inq) => inq.vendor_id === activeVendor.id && inq.status === "open");
 
   const filteredOrders = vendorOrders.filter((o) => {
     if (orderFilter === "pickup") return o.type === "PICKUP";
@@ -261,6 +263,44 @@ export default function VendorDashboard({ setActiveTab, setSelectedVendor }) {
             <span style={{ background: "#D97706", color: "#FFFFFF", padding: "0.35rem 0.85rem", borderRadius: "999px", fontWeight: 900, fontSize: "0.76rem" }}>
               Pending Review
             </span>
+          </div>
+        )}
+
+        {unreadInquiries.length > 0 && (
+          <div style={{ background: "#EFF6FF", border: "1.5px solid #93C5FD", color: "#1E3A8A", padding: "1.1rem 1.4rem", borderRadius: "16px", marginBottom: "2rem", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+              <div style={{ background: "#0284C7", color: "#FFFFFF", width: "38px", height: "38px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <MessageSquare size={18} />
+              </div>
+              <div>
+                <h4 style={{ fontSize: "0.98rem", fontWeight: 800, color: "#1E3A8A", margin: "0 0 0.15rem" }}>
+                  {unreadInquiries.length} New Customer Inquiry / Price Offer{unreadInquiries.length > 1 ? "s" : ""}
+                </h4>
+                <p style={{ fontSize: "0.84rem", color: "#1D4ED8", margin: 0 }}>
+                  Latest from <strong>{unreadInquiries[0]?.buyer_name}</strong> on &ldquo;{unreadInquiries[0]?.product_title}&rdquo;
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("vendor-inquiries")}
+              style={{
+                background: "#0284C7",
+                color: "#FFFFFF",
+                border: "none",
+                borderRadius: "10px",
+                padding: "0.55rem 1rem",
+                fontWeight: 800,
+                fontSize: "0.82rem",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem"
+              }}
+            >
+              <span>Open Messages</span>
+              <ArrowRight size={14} />
+            </button>
           </div>
         )}
 

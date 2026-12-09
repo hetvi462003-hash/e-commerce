@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import {
   INITIAL_VENDORS,
   INITIAL_PRODUCTS,
@@ -111,6 +111,11 @@ export const MarketplaceProvider = ({ children }) => {
 
   // Selected Vendor when in Vendor Portal mode
   const [activeVendorId, setActiveVendorId] = useState("v-101");
+
+  const vendorSessionRef = useRef({ userRole: "customer", activeVendorId: "v-101" });
+  useEffect(() => {
+    vendorSessionRef.current = { userRole, activeVendorId };
+  }, [userRole, activeVendorId]);
 
   // Currency: 'KYD' ($1.00 KYD) | 'USD' ($1.20 USD)
   const [currency, setCurrency] = useState("KYD");
@@ -490,6 +495,16 @@ export const MarketplaceProvider = ({ children }) => {
         else if (e.key === "cb_products_v1") setProducts(parsed);
         else if (e.key === "cayman_marketplace_orders") setOrders(parsed);
         else if (e.key === "cb_complaints") setComplaints(parsed);
+        else if (e.key === "cb_inquiries") {
+          setInquiries(parsed);
+          const session = vendorSessionRef.current;
+          if (session.userRole === "vendor") {
+            const latest = parsed[0];
+            if (latest && latest.vendor_id === session.activeVendorId && latest.status === "open") {
+              showToast(`New customer message from ${latest.buyer_name} on "${latest.product_title}"!`, "info");
+            }
+          }
+        }
       } catch (err) {}
     };
     window.addEventListener("storage", handleStorageSync);
