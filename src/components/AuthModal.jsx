@@ -221,8 +221,12 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
     }
 
     if (!isEmailVerified) {
-      showToast("Compulsory: Please verify your Business Email with OTP before registering.", "warning");
-      return;
+      if (otpSent && generatedOtp && enteredOtp.trim() === generatedOtp) {
+        setIsEmailVerified(true);
+      } else {
+        showToast("Compulsory: Please verify your Business Email with OTP before registering.", "warning");
+        return;
+      }
     }
 
     if (!regStorefrontPhoto) {
@@ -674,7 +678,14 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                       maxLength={6}
                       placeholder="6-digit OTP"
                       value={enteredOtp}
-                      onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, ""))}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, "");
+                        setEnteredOtp(val);
+                        if (val.length === 6 && generatedOtp && val === generatedOtp) {
+                          setIsEmailVerified(true);
+                          showToast("Business Email Verified Successfully!", "success");
+                        }
+                      }}
                       style={{
                         flex: 1,
                         background: "#050B14",
@@ -710,8 +721,8 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
             </div>
 
             {/* Physical Store Verification Documents */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
-              <div>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "0.85rem", marginBottom: "1rem" }}>
+              <div style={{ minWidth: 0 }}>
                 <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
                   Storefront Photo *
                 </label>
@@ -727,11 +738,12 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                     borderRadius: "10px",
                     fontSize: "0.78rem",
                     fontWeight: 700,
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    overflow: "hidden"
                   }}
                 >
-                  <Upload size={15} />
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <Upload size={15} style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
                     {regStorefrontPhotoName || "Upload Photo (JPG/PNG)"}
                   </span>
                   <input
@@ -743,7 +755,7 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                 </label>
               </div>
 
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
                   Trade & Business License *
                 </label>
@@ -759,11 +771,12 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                     borderRadius: "10px",
                     fontSize: "0.78rem",
                     fontWeight: 700,
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    overflow: "hidden"
                   }}
                 >
-                  <FileText size={15} />
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <FileText size={15} style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
                     {regLicenseName || "Upload License (PDF/IMG)"}
                   </span>
                   <input
