@@ -814,19 +814,4 @@ export const INITIAL_COUPONS = [
   }
 ];
 
-export const INITIAL_COMPLAINTS = [
-  {
-    id: "CMP-1001",
-    vendor_id: "v-105",
-    vendor_name: "Bodden Town Coral Crafts",
-    product_id: "p-8",
-    product_title: "Hand-Poured Coconut Wax Candle - Seven Mile Breeze",
-    order_id: "",
-    reporter_name: "Rachel Green",
-    reporter_contact: "+1 (345) 922-4410",
-    reason: "Price Mismatch in Store",
-    details: "Listed as CI$16.00 on website, store counter requested CI$20.00 during pickup.",
-    status: "pending",
-    created_at: "2026-11-10T15:30:00Z"
-  }
-];
+export const INITIAL_COMPLAINTS = [];

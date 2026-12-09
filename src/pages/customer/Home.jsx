@@ -11,10 +11,7 @@ import {
   Store,
   HelpCircle,
   CheckCircle2,
-  MessageSquare,
-  Gem,
-  Watch,
-  Laptop
+  MessageSquare
 } from "lucide-react";
 
 const HERO_SLIDES = [
@@ -67,28 +64,6 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
 
   // Special Offers (Only shown when Admin showSpecialOffers switch is ON)
   const specialOffers = activeProducts.filter((p) => p.price >= 20).slice(0, 4);
-
-  // Featured Category Highlights (Clean 3-card row matching reference site)
-  const browseHighlightCategories = [
-    {
-      cat: categories.find((c) => c.id === "cat-1") || categories[0],
-      subtitle: "Authentic Caymanite jewelry, palm art & local goods.",
-      icon: <Gem size={22} color="#EA580C" />,
-      bg: "#FFF7ED"
-    },
-    {
-      cat: categories.find((c) => c.id === "cat-4") || categories[3],
-      subtitle: "Blue Larimar necklaces, timepieces & island luxury.",
-      icon: <Watch size={22} color="#00A896" />,
-      bg: "#F0FDFA"
-    },
-    {
-      cat: categories.find((c) => c.id === "cat-7") || categories[6],
-      subtitle: "Travel power banks, audio gear & island essentials.",
-      icon: <Laptop size={22} color="#2563EB" />,
-      bg: "#EFF6FF"
-    }
-  ].filter((item) => item.cat);
 
   return (
     <div style={{ background: "#FFFFFF", minHeight: "100vh", paddingBottom: "2.5rem" }}>
@@ -352,70 +327,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
         </section>
       )}
 
-      {/* 5. BROWSE BY CATEGORY HIGHLIGHTS (Clean Cards matching Reference Site) */}
-      <section className="container" style={{ marginBottom: "3rem" }}>
-        <div style={{ marginBottom: "1.25rem" }}>
-          <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#EA580C", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-            Explore
-          </div>
-          <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
-            Browse by Category
-          </h2>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "1.25rem" }}>
-          {browseHighlightCategories.map(({ cat, subtitle, icon, bg }) => (
-            <div
-              key={cat.id}
-              style={{
-                background: "#FFFFFF",
-                borderRadius: "18px",
-                border: "1.5px solid #E2E8F0",
-                padding: "1.5rem",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: "1rem",
-                boxShadow: "0 2px 10px rgba(0,0,0,0.03)"
-              }}
-            >
-              <div>
-                <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: bg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "0.85rem" }}>
-                  {icon}
-                </div>
-                <h3 style={{ fontSize: "1.18rem", fontWeight: 800, color: "#0F172A", marginBottom: "0.35rem" }}>
-                  {cat.name}
-                </h3>
-                <p style={{ fontSize: "0.86rem", color: "#64748B", margin: 0 }}>
-                  {subtitle}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (setSelectedCategory) setSelectedCategory(cat.id);
-                  setActiveTab("categories");
-                }}
-                style={{
-                  background: "#EA580C",
-                  color: "#FFFFFF",
-                  padding: "0.55rem 1rem",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  fontSize: "0.84rem",
-                  border: "none",
-                  cursor: "pointer",
-                  alignSelf: "flex-start"
-                }}
-              >
-                Explore {cat.name}
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 7. WHY SHOP WITH US (Short Bullet Pointers Only; Pickup/Delivery, 1-Tap Reserve, WhatsApp Live & Dark Banner Removed) */}
+      {/* 5. WHY SHOP WITH US (Short Bullet Pointers Only; Pickup/Delivery, 1-Tap Reserve, WhatsApp Live & Dark Banner Removed) */}
       <section style={{ padding: "2.75rem 0", background: "#F8FAFC", borderTop: "1px solid #E2E8F0", borderBottom: "1px solid #E2E8F0", marginBottom: "3rem" }}>
         <div className="container">
           <div style={{ marginBottom: "1.5rem" }}>
