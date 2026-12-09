@@ -422,9 +422,9 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
               </div>
             </div>
 
-            {/* Tile 3: Browse Stores */}
+            {/* Tile 3: My Offers & Messages */}
             <div
-              onClick={() => handleNav("stores")}
+              onClick={() => handleNav("my-inquiries")}
               style={{
                 background: "#FFFBEB",
                 border: "1px solid #FEF3C7",
@@ -438,10 +438,10 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
               <div style={{ color: "#D97706", marginBottom: "0.25rem", display: "flex", justifyContent: "center" }}>
-                <Store size={20} />
+                <MessageCircle size={20} />
               </div>
               <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "#B45309", lineHeight: 1.2 }}>
-                Browse Stores
+                Offers &amp; Chat
               </div>
             </div>
           </div>

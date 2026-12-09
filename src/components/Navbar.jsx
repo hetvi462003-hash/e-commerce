@@ -555,57 +555,6 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
               >
                 Home
               </button>
-
-              <button
-                onClick={() => {
-                  setIsMegaMenuOpen(false);
-                  setActiveTab("stores");
-                }}
-                style={{
-                  background: activeTab === "stores" ? "#0F172A" : "transparent",
-                  color: activeTab === "stores" ? "#FFFFFF" : "#334155",
-                  padding: "0.35rem 0.85rem",
-                  borderRadius: "999px",
-                  fontSize: "0.82rem",
-                  fontWeight: 700,
-                  border: "none",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.3rem"
-                }}
-              >
-                <Store size={14} />
-                <span>Browse Stores</span>
-              </button>
-
-              <span style={{ color: "#CBD5E1", margin: "0 0.15rem" }}>•</span>
-
-              {categories.slice(0, 6).map((cat) => {
-                const isCatActive = activeTab === "categories" && selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      setIsMegaMenuOpen(false);
-                      if (setSelectedCategory) setSelectedCategory(cat.id);
-                      setActiveTab("categories");
-                    }}
-                    style={{
-                      background: isCatActive ? "#0F172A" : "transparent",
-                      color: isCatActive ? "#FFFFFF" : "#475569",
-                      padding: "0.35rem 0.8rem",
-                      fontSize: "0.8rem",
-                      fontWeight: isCatActive ? 700 : 600,
-                      border: "none",
-                      cursor: "pointer",
-                      borderRadius: "999px"
-                    }}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
             </div>
 
             {showSpecialOffers && (

@@ -21,11 +21,6 @@ export default function Footer({ setActiveTab }) {
                 </span>
               </li>
               <li>
-                <span style={{ cursor: "pointer" }} onClick={() => setActiveTab("stores")}>
-                  Browse Stores
-                </span>
-              </li>
-              <li>
                 <span style={{ cursor: "pointer" }} onClick={() => setActiveTab("cart")}>
                   Shopping Cart
                 </span>
