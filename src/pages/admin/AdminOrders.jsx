@@ -157,7 +157,8 @@ export default function AdminOrders() {
   };
 
   return (
-    <div className="container" style={{ padding: "2.5rem 1.5rem", paddingBottom: "5rem" }}>
+    <div style={{ background: "#FAFBFD", minHeight: "100vh", color: "#0F172A", paddingBottom: "4rem" }}>
+      <div className="container" style={{ maxWidth: "1200px", padding: "2rem 1.25rem" }}>
 
       {/* Printable Slip Modal */}
       {selectedPrintOrder && (
@@ -167,121 +168,41 @@ export default function AdminOrders() {
         />
       )}
 
-      {/* 1. EXECUTIVE SUPERADMIN COMMAND HEADER */}
-      <div
-        style={{
-          background: "linear-gradient(135deg, #1C1004 0%, #2A1705 50%, #0A1628 100%)",
-          borderRadius: "22px",
-          padding: "2rem 2.25rem",
-          marginBottom: "2rem",
-          border: "1px solid rgba(245, 158, 11, 0.35)",
-          boxShadow: "0 10px 30px rgba(0, 0, 0, 0.25)",
-          color: "#FFFFFF"
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1.5rem" }}>
-          <div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", color: "#FBBF24", fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.4rem" }}>
-              <ShieldCheck size={15} /> Platform SuperAdmin Governance • Grand Cayman Ledger
-            </div>
-            <h1 style={{ fontSize: "2.1rem", fontWeight: 900, color: "#FFFFFF", margin: 0, letterSpacing: "-0.01em" }}>
-              Marketplace Order Audits & Fulfillment
-            </h1>
-            <p style={{ color: "#94A3B8", fontSize: "0.9rem", marginTop: "0.4rem", maxWidth: "680px", lineHeight: 1.5 }}>
-              Central multi-vendor transaction monitoring, direct WhatsApp customer concierge, fulfillment tracking, and 10% platform take-rate reconciliation.
-            </p>
-          </div>
+      {/* 1. CLEAN PAGE HEADER */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
+        <div>
+          <h1 style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0F172A", margin: 0, letterSpacing: "-0.02em" }}>
+            Marketplace Orders
+          </h1>
+          <p style={{ color: "#64748B", fontSize: "0.88rem", margin: "0.25rem 0 0" }}>
+            Track customer WhatsApp orders across all stores, update status, or print order slips.
+          </p>
+        </div>
 
-          {/* Quick Metrics Badge */}
-          <div style={{ display: "flex", gap: "0.85rem", flexWrap: "wrap" }}>
-            <div style={{ background: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.12)", padding: "0.75rem 1.25rem", borderRadius: "14px", textAlign: "right" }}>
-              <div style={{ fontSize: "0.74rem", color: "#94A3B8", fontWeight: 700, textTransform: "uppercase" }}>Total Gross Volume</div>
-              <div style={{ fontSize: "1.3rem", fontWeight: 900, color: "#FFFFFF" }}>${totalGrossVolume.toFixed(2)} KYD</div>
-            </div>
-            <div style={{ background: "rgba(16, 185, 129, 0.12)", border: "1px solid rgba(16, 185, 129, 0.35)", padding: "0.75rem 1.25rem", borderRadius: "14px", textAlign: "right" }}>
-              <div style={{ fontSize: "0.74rem", color: "#A7F3D0", fontWeight: 700, textTransform: "uppercase" }}>Commission Model</div>
-              <div style={{ fontSize: "1.3rem", fontWeight: 900, color: "#34D399" }}>0% Direct Sales</div>
-            </div>
+        <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+          <div style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", padding: "0.55rem 0.95rem", borderRadius: "12px", fontSize: "0.82rem", color: "#475569", fontWeight: 700 }}>
+            Total Orders: <strong style={{ color: "#0F172A" }}>{totalOrdersCount}</strong>
+          </div>
+          <div style={{ background: "#FFFBEB", border: "1px solid #FDE68A", padding: "0.55rem 0.95rem", borderRadius: "12px", fontSize: "0.82rem", color: "#B45309", fontWeight: 700 }}>
+            Active: <strong>{actionRequiredCount}</strong>
+          </div>
+          <div style={{ background: "#ECFDF5", border: "1px solid #A7F3D0", padding: "0.55rem 0.95rem", borderRadius: "12px", fontSize: "0.82rem", color: "#047857", fontWeight: 700 }}>
+            Volume: <strong>{formatPrice(totalGrossVolume)}</strong>
           </div>
         </div>
       </div>
 
-      {/* 2. EXECUTIVE 4 KPI METRIC CARDS */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-          gap: "1.25rem",
-          marginBottom: "2rem"
-        }}
-      >
-        {/* Card 1: Total Orders */}
-        <div style={{ background: "#FFFFFF", borderRadius: "16px", border: "1.5px solid #E2E8F0", padding: "1.35rem 1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>Total Orders</span>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#EFF6FF", color: "#1D4ED8", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Package size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: "1.85rem", fontWeight: 900, color: "#0F172A", lineHeight: 1 }}>{totalOrdersCount}</div>
-          <div style={{ fontSize: "0.76rem", color: "#64748B", marginTop: "0.4rem" }}>Across all 5 island store boutiques</div>
-        </div>
-
-        {/* Card 2: Action Required */}
-        <div style={{ background: "#FFFFFF", borderRadius: "16px", border: "1.5px solid #FDE68A", padding: "1.35rem 1.25rem", boxShadow: "0 2px 8px rgba(245, 158, 11, 0.08)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#B45309", textTransform: "uppercase", letterSpacing: "0.04em" }}>Action Required</span>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#FEF3C7", color: "#B45309", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Clock size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: "1.85rem", fontWeight: 900, color: "#B45309", lineHeight: 1, display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <span>{actionRequiredCount}</span>
-            {actionRequiredCount > 0 && (
-              <span style={{ fontSize: "0.72rem", background: "#DCFCE7", color: "#15803D", padding: "0.15rem 0.5rem", borderRadius: "999px", fontWeight: 800 }}>
-                ● Active
-              </span>
-            )}
-          </div>
-          <div style={{ fontSize: "0.76rem", color: "#92400E", marginTop: "0.4rem" }}>New & Processing orders</div>
-        </div>
-
-        {/* Card 3: Completed Orders */}
-        <div style={{ background: "#FFFFFF", borderRadius: "16px", border: "1.5px solid #E2E8F0", padding: "1.35rem 1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>Fulfilled & Paid</span>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#DCFCE7", color: "#15803D", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <CheckCircle2 size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: "1.85rem", fontWeight: 900, color: "#0F172A", lineHeight: 1 }}>{completedCount}</div>
-          <div style={{ fontSize: "0.76rem", color: "#15803D", marginTop: "0.4rem" }}>Delivered or picked up successfully</div>
-        </div>
-
-        {/* Card 4: 0% Platform Commission */}
-        <div style={{ background: "#FFFFFF", borderRadius: "16px", border: "1.5px solid #E2E8F0", padding: "1.35rem 1.25rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
-            <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em" }}>Platform Commission</span>
-            <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#ECFDF5", color: "#059669", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <CheckCircle2 size={18} />
-            </div>
-          </div>
-          <div style={{ fontSize: "1.85rem", fontWeight: 900, color: "#059669", lineHeight: 1 }}>0% Flat</div>
-          <div style={{ fontSize: "0.76rem", color: "#64748B", marginTop: "0.4rem" }}>100% Direct Store Revenue</div>
-        </div>
-      </div>
-
-      {/* 3. SEGMENTED FILTER TABS & SEARCH / DROPDOWN CONTROLS */}
+      {/* 2. FILTER BAR */}
       <div
         style={{
           background: "#FFFFFF",
-          borderRadius: "18px",
-          border: "1.5px solid #E2E8F0",
-          padding: "1.25rem",
-          marginBottom: "1.5rem",
+          borderRadius: "16px",
+          border: "1px solid rgba(15, 23, 42, 0.06)",
+          padding: "1rem 1.15rem",
+          marginBottom: "1.25rem",
           display: "flex",
           flexWrap: "wrap",
-          gap: "1rem",
+          gap: "0.85rem",
           alignItems: "center",
           justifyContent: "space-between",
           boxShadow: "0 2px 8px rgba(0,0,0,0.02)"
@@ -517,19 +438,16 @@ export default function AdminOrders() {
                     letterSpacing: "0.06em"
                   }}
                 >
-                  <th style={{ padding: "1.1rem 1.25rem", width: "145px" }}>Order Ref</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "235px" }}>Merchant Pavilion</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "210px" }}>Customer Details</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "220px" }}>Fulfillment Mode</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "165px" }}>Order Amount & 10% Take</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "175px" }}>Order Status</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "165px" }}>Payment Status</th>
-                  <th style={{ padding: "1.1rem 1.25rem", width: "185px", textAlign: "right" }}>Actions</th>
+                  <th style={{ padding: "0.95rem 1.15rem" }}>Order ID</th>
+                  <th style={{ padding: "0.95rem 1.15rem" }}>Store</th>
+                  <th style={{ padding: "0.95rem 1.15rem" }}>Customer</th>
+                  <th style={{ padding: "0.95rem 1.15rem" }}>Amount</th>
+                  <th style={{ padding: "0.95rem 1.15rem" }}>Status</th>
+                  <th style={{ padding: "0.95rem 1.15rem", textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredOrders.map((ord) => {
-                  const isDelivery = ord.fulfillment_type === "Island Courier Delivery" || ord.type === "COD";
                   const statusColors = getStatusColor(ord.status);
                   const custDigits = toWhatsAppWaMeNumber ? toWhatsAppWaMeNumber(ord.customer_phone) : cleanDigits(ord.customer_phone);
 
@@ -537,240 +455,139 @@ export default function AdminOrders() {
                     `Hello ${ord.customer_name}! This is Cayman Marketplace Platform Admin regarding your Order #${ord.id || ord.order_id}.`
                   )}`;
 
-                  const orderCommission = ord.commission_amount || (ord.total_amount || 0) * 0.1;
-
                   return (
-                    <React.Fragment key={ord.id || ord.order_id}>
-                      <tr
-                        style={{
-                          borderBottom: ord.special_notes ? "none" : "1px solid #F1F5F9",
-                          transition: "background 0.15s ease"
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = "#F8FAFC")}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                      >
+                    <tr
+                      key={ord.id || ord.order_id}
+                      style={{
+                        borderBottom: "1px solid #F1F5F9",
+                        transition: "background 0.15s ease"
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "#F8FAFC")}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                    >
 
-                        {/* 1. Order Ref & Valid Date */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle", whiteSpace: "nowrap" }}>
-                          <span
+                      {/* 1. Order ID & Date */}
+                      <td style={{ padding: "1rem 1.15rem", verticalAlign: "middle", whiteSpace: "nowrap" }}>
+                        <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: "0.88rem", color: "#0F172A" }}>
+                          #{ord.id || ord.order_id}
+                        </div>
+                        <div style={{ fontSize: "0.74rem", color: "#64748B", marginTop: "3px" }}>
+                          {formatOrderDate(ord)}
+                        </div>
+                      </td>
+
+                      {/* 2. Store */}
+                      <td style={{ padding: "1rem 1.15rem", verticalAlign: "middle" }}>
+                        <div style={{ fontWeight: 700, color: "#0F172A", fontSize: "0.88rem" }}>
+                          {ord.vendor_name || "Cayman Merchant"}
+                        </div>
+                        <div style={{ fontSize: "0.75rem", color: "#64748B", marginTop: "2px" }}>
+                          {ord.items?.length || 1} {(ord.items?.length || 1) === 1 ? "item" : "items"}
+                        </div>
+                      </td>
+
+                      {/* 3. Customer Details */}
+                      <td style={{ padding: "1rem 1.15rem", verticalAlign: "middle" }}>
+                        <div style={{ fontWeight: 700, color: "#0F172A", fontSize: "0.88rem" }}>
+                          {ord.customer_name}
+                        </div>
+                        <div style={{ fontSize: "0.76rem", color: "#64748B", marginTop: "2px" }}>
+                          {ord.customer_phone}
+                        </div>
+                        {ord.special_notes && (
+                          <div style={{ fontSize: "0.74rem", color: "#92400E", marginTop: "4px", maxWidth: "220px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={ord.special_notes}>
+                            Note: {ord.special_notes}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* 4. Order Amount */}
+                      <td style={{ padding: "1rem 1.15rem", verticalAlign: "middle", whiteSpace: "nowrap" }}>
+                        <div style={{ fontWeight: 800, color: "#0F172A", fontSize: "0.95rem" }}>
+                          {formatPrice(ord.total_amount)}
+                        </div>
+                        {ord.coupon_code && (
+                          <div style={{ fontSize: "0.72rem", color: "#7C3AED", fontWeight: 700, marginTop: "2px" }}>
+                            Promo: {ord.coupon_code}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* 5. Order Status */}
+                      <td style={{ padding: "1rem 1.15rem", verticalAlign: "middle" }}>
+                        <select
+                          value={ord.status}
+                          onChange={(e) => updateOrderStatus(ord.id || ord.order_id, e.target.value)}
+                          style={{
+                            background: statusColors.bg,
+                            color: statusColors.color,
+                            border: `1px solid ${statusColors.border}`,
+                            fontWeight: 700,
+                            fontSize: "0.8rem",
+                            padding: "0.38rem 0.65rem",
+                            borderRadius: "8px",
+                            cursor: "pointer",
+                            outline: "none",
+                            minWidth: "135px"
+                          }}
+                        >
+                          {ORDER_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+
+                      {/* 6. Actions */}
+                      <td style={{ padding: "1rem 1.15rem", verticalAlign: "middle", textAlign: "right", whiteSpace: "nowrap" }}>
+                        <div style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
+                          <a
+                            href={directWhatsAppUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             style={{
-                              fontFamily: "monospace",
-                              fontWeight: 900,
-                              fontSize: "0.92rem",
-                              color: "#0F172A",
-                              background: "#F1F5F9",
-                              padding: "0.22rem 0.55rem",
-                              borderRadius: "6px",
-                              border: "1px solid #E2E8F0",
-                              display: "inline-block"
-                            }}
-                          >
-                            #{ord.id || ord.order_id}
-                          </span>
-                          <div style={{ fontSize: "0.74rem", color: "#64748B", marginTop: "5px", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                            <Calendar size={12} color="#94A3B8" />
-                            <span>{formatOrderDate(ord)}</span>
-                          </div>
-                        </td>
-
-                        {/* 2. Merchant Pavilion */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle" }}>
-                          <div style={{ fontWeight: 800, color: "#0F172A", fontSize: "0.92rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                            <Store size={14} color="#F59E0B" />
-                            <span>{ord.vendor_name || "Cayman Merchant"}</span>
-                          </div>
-                          <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginTop: "3px" }}>
-                            <span style={{ fontSize: "0.72rem", color: "#475569", background: "#F1F5F9", padding: "0.1rem 0.45rem", borderRadius: "4px", fontWeight: 700 }}>
-                              {ord.items?.length || 1} product(s)
-                            </span>
-                            {ord.pickup_location && (
-                              <span style={{ fontSize: "0.72rem", color: "#64748B" }}>
-                                • {ord.pickup_location.split(",")[0]}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* 3. Customer Details */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle" }}>
-                          <div style={{ fontWeight: 800, color: "#0F172A", fontSize: "0.92rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                            <User size={13} color="#64748B" />
-                            <span>{ord.customer_name}</span>
-                          </div>
-                          <div style={{ fontSize: "0.78rem", color: "#475569", display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "3px" }}>
-                            <Phone size={12} color="#00A896" />
-                            <span>{ord.customer_phone}</span>
-                          </div>
-                          {ord.customer_email && (
-                            <div style={{ fontSize: "0.72rem", color: "#64748B", marginTop: "2px" }}>
-                              {ord.customer_email}
-                            </div>
-                          )}
-                        </td>
-
-                        {/* 4. Fulfillment Mode */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle" }}>
-                          <span
-                            style={{
-                              background: isDelivery ? "#EFF6FF" : "#F0FDFA",
-                              color: isDelivery ? "#1E40AF" : "#0D9488",
-                              border: isDelivery ? "1px solid #BFDBFE" : "1px solid #99F6E4",
-                              fontSize: "0.74rem",
-                              fontWeight: 800,
-                              padding: "0.25rem 0.65rem",
-                              borderRadius: "999px",
+                              background: "#16A34A",
+                              color: "#FFFFFF",
+                              textDecoration: "none",
+                              fontSize: "0.76rem",
+                              fontWeight: 700,
+                              padding: "0.42rem 0.72rem",
+                              borderRadius: "8px",
                               display: "inline-flex",
                               alignItems: "center",
-                              gap: "0.35rem"
+                              gap: "0.3rem"
                             }}
+                            title="Chat with Customer on WhatsApp"
                           >
-                            {isDelivery ? <Truck size={12} /> : <Store size={12} />}
-                            {ord.fulfillment_type || (isDelivery ? "Island Courier Delivery" : "Store Pickup")}
-                          </span>
-                          {ord.delivery_address && (
-                            <div style={{ fontSize: "0.74rem", color: "#64748B", marginTop: "4px", display: "flex", alignItems: "flex-start", gap: "0.25rem", maxWidth: "210px", lineHeight: 1.35 }}>
-                              <MapPin size={12} color="#EF4444" style={{ flexShrink: 0, marginTop: "2px" }} />
-                              <span>{ord.delivery_address}</span>
-                            </div>
-                          )}
-                        </td>
+                            <MessageSquare size={13} />
+                            <span>WhatsApp</span>
+                          </a>
 
-                        {/* 5. Financials & 10% Commission */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle" }}>
-                          <div style={{ fontWeight: 900, color: "#0F172A", fontSize: "1rem" }}>
-                            {formatPrice(ord.total_amount)}
-                          </div>
-                          <div style={{ marginTop: "3px" }}>
-                            <span style={{ fontSize: "0.72rem", background: "#DCFCE7", color: "#15803D", padding: "0.15rem 0.45rem", borderRadius: "5px", fontWeight: 800, display: "inline-block" }}>
-                              0% Commission (Direct Sale)
-                            </span>
-                          </div>
-                          <div style={{ fontSize: "0.72rem", color: "#64748B", marginTop: "3px" }}>
-                            {ord.payment_method || (isDelivery ? "Cash on Delivery" : "Cash on Collection")}
-                          </div>
-                        </td>
-
-                        {/* 6. Order Workflow Status */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle" }}>
-                          <select
-                            value={ord.status}
-                            onChange={(e) => updateOrderStatus(ord.id || ord.order_id, e.target.value)}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPrintOrder(ord)}
                             style={{
-                              background: statusColors.bg,
-                              color: statusColors.color,
-                              border: `1.5px solid ${statusColors.border}`,
-                              fontWeight: 800,
-                              fontSize: "0.8rem",
-                              padding: "0.4rem 0.65rem",
-                              borderRadius: "10px",
+                              background: "#F8FAFC",
+                              border: "1px solid #CBD5E1",
+                              color: "#334155",
+                              padding: "0.42rem 0.65rem",
+                              borderRadius: "8px",
                               cursor: "pointer",
-                              outline: "none",
-                              width: "100%",
-                              maxWidth: "165px"
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "0.25rem",
+                              fontSize: "0.76rem",
+                              fontWeight: 700
                             }}
+                            title="View / Print Order Slip"
                           >
-                            {ORDER_STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
+                            <Printer size={13} />
+                          </button>
+                        </div>
+                      </td>
 
-                        {/* 7. Payment Status */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle" }}>
-                          <select
-                            value={ord.payment_status || "Pending"}
-                            onChange={(e) => updateOrderStatus(ord.id || ord.order_id, null, e.target.value)}
-                            style={{
-                              background: ord.payment_status === "Paid" ? "#DCFCE7" : "#FFF7ED",
-                              color: ord.payment_status === "Paid" ? "#166534" : "#C2410C",
-                              border: ord.payment_status === "Paid" ? "1.5px solid #86EFAC" : "1.5px solid #FED7AA",
-                              fontWeight: 800,
-                              fontSize: "0.8rem",
-                              padding: "0.4rem 0.65rem",
-                              borderRadius: "10px",
-                              cursor: "pointer",
-                              outline: "none",
-                              width: "100%",
-                              minWidth: "135px"
-                            }}
-                          >
-                            {PAYMENT_STATUSES.map((pst) => (
-                              <option key={pst} value={pst}>
-                                {pst}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-
-                        {/* 8. SuperAdmin Action Buttons */}
-                        <td style={{ padding: "1.15rem 1.25rem", verticalAlign: "middle", textAlign: "right" }}>
-                          <div style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
-                            {/* WhatsApp Button */}
-                            <a
-                              href={directWhatsAppUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{
-                                background: "#25D366",
-                                color: "#FFFFFF",
-                                textDecoration: "none",
-                                fontSize: "0.78rem",
-                                fontWeight: 800,
-                                padding: "0.45rem 0.75rem",
-                                borderRadius: "8px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "0.3rem",
-                                boxShadow: "0 2px 6px rgba(37, 211, 102, 0.25)"
-                              }}
-                              title="Chat with Customer on WhatsApp"
-                            >
-                              <MessageSquare size={13} />
-                              <span>WhatsApp</span>
-                            </a>
-
-                            {/* Print Slip Button */}
-                            <button
-                              type="button"
-                              onClick={() => setSelectedPrintOrder(ord)}
-                              style={{
-                                background: "#F1F5F9",
-                                border: "1px solid #CBD5E1",
-                                color: "#334155",
-                                padding: "0.45rem 0.65rem",
-                                borderRadius: "8px",
-                                cursor: "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "0.25rem",
-                                fontSize: "0.78rem",
-                                fontWeight: 700
-                              }}
-                              title="Inspect & Print Merchant Packing Slip"
-                            >
-                              <Printer size={13} />
-                            </button>
-                          </div>
-                        </td>
-
-                      </tr>
-
-                      {/* Customer Note Callout (If exists) */}
-                      {ord.special_notes && (
-                        <tr style={{ background: "#FEFCE8", borderBottom: "1px solid #F1F5F9" }}>
-                          <td colSpan={8} style={{ padding: "0.5rem 1.25rem 0.75rem", fontSize: "0.78rem", color: "#854D0E" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                              <span style={{ fontWeight: 800, background: "#FEF08A", padding: "0.1rem 0.4rem", borderRadius: "4px" }}>
-                                💬 Customer Note
-                              </span>
-                              <em>"{ord.special_notes}"</em>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
+                    </tr>
                   );
                 })}
               </tbody>
@@ -779,6 +596,7 @@ export default function AdminOrders() {
         )}
       </div>
 
+      </div>
     </div>
   );
 }
