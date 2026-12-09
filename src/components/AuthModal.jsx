@@ -171,16 +171,19 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
         return;
       }
 
-      // Find vendor by registered email, store name, slug, or store ID (flexible & case-insensitive)
+      // Find vendor by exact email/store_name/slug/id first, then fallback to partial store_name match
       const inputStr = email.toLowerCase().trim();
-      const matchedVendor = vendors.find(
-        (vend) =>
-          (vend.email && vend.email.toLowerCase().trim() === inputStr) ||
-          (vend.store_name && vend.store_name.toLowerCase().trim() === inputStr) ||
-          (vend.store_name && vend.store_name.toLowerCase().includes(inputStr)) ||
-          (vend.slug && vend.slug.toLowerCase().trim() === inputStr) ||
-          (vend.id && vend.id.toLowerCase().trim() === inputStr)
-      );
+      const matchedVendor =
+        vendors.find(
+          (vend) =>
+            (vend.email && vend.email.toLowerCase().trim() === inputStr) ||
+            (vend.store_name && vend.store_name.toLowerCase().trim() === inputStr) ||
+            (vend.slug && vend.slug.toLowerCase().trim() === inputStr) ||
+            (vend.id && vend.id.toLowerCase().trim() === inputStr)
+        ) ||
+        vendors.find(
+          (vend) => vend.store_name && vend.store_name.toLowerCase().includes(inputStr)
+        );
 
       if (!matchedVendor) {
         showToast(`No registered island store found for "${email.trim()}". Enter registered email or store name.`, "warning");
@@ -300,6 +303,23 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
     }
     if (setActiveTab) setActiveTab("vendor-dashboard");
     showToast(`⏳ Application Submitted! "${regStoreName}" is now pending SuperAdmin approval.`, "info");
+    setRegStoreName("");
+    setRegBusinessName("");
+    setRegOwnerName("");
+    setRegAddress("");
+    setRegSpecialty("");
+    setRegPhone("");
+    setRegEmail("");
+    setRegPassword("");
+    setRegStorefrontPhoto("");
+    setRegStorefrontPhotoName("");
+    setRegLicenseCopy("");
+    setRegLicenseName("");
+    setOtpSent(false);
+    setGeneratedOtp("");
+    setEnteredOtp("");
+    setIsEmailVerified(false);
+    setVendorMode("login");
     onClose();
   };
 
