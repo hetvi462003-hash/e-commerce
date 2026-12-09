@@ -36,7 +36,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 
-export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSelectedProduct, selectedCategory = "all", setSelectedCategory }) {
+export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSelectedProduct, selectedCategory = "all", setSelectedCategory, setSelectedSubcategory }) {
   const {
     userRole,
     setUserRole,
@@ -631,6 +631,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                       onMouseEnter={() => setHoveredMegaCatId(cat.id)}
                       onClick={() => {
                         if (setSelectedCategory) setSelectedCategory(cat.id);
+                        if (setSelectedSubcategory) setSelectedSubcategory("all");
                         setActiveTab("categories");
                         setIsMegaMenuOpen(false);
                       }}
@@ -667,6 +668,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                         type="button"
                         onClick={() => {
                           if (setSelectedCategory) setSelectedCategory(activeMegaCategory.id);
+                          if (setSelectedSubcategory) setSelectedSubcategory("all");
                           setActiveTab("categories");
                           setIsMegaMenuOpen(false);
                         }}
@@ -691,6 +693,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                           key={idx}
                           onClick={() => {
                             if (setSelectedCategory) setSelectedCategory(activeMegaCategory.id);
+                            if (setSelectedSubcategory) setSelectedSubcategory(sub);
                             setActiveTab("categories");
                             setIsMegaMenuOpen(false);
                           }}
@@ -702,7 +705,18 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                             fontSize: "0.82rem",
                             fontWeight: 600,
                             color: "#1E293B",
-                            cursor: "pointer"
+                            cursor: "pointer",
+                            transition: "all 0.15s ease"
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = "#FFF7ED";
+                            e.currentTarget.style.borderColor = "#F97316";
+                            e.currentTarget.style.color = "#EA580C";
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = "#F8FAFC";
+                            e.currentTarget.style.borderColor = "#E2E8F0";
+                            e.currentTarget.style.color = "#1E293B";
                           }}
                         >
                           {sub}

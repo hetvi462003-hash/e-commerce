@@ -50,6 +50,7 @@ function MainApp() {
   const [activeTab, setActiveTab] = useState("home");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
 
   // Selected Item states
   const [selectedVendor, setSelectedVendor] = useState(null);
@@ -104,6 +105,7 @@ function MainApp() {
         setSelectedProduct={setSelectedProduct}
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
+        setSelectedSubcategory={setSelectedSubcategory}
       />
 
       {/* Main Content Area */}
@@ -116,7 +118,10 @@ function MainApp() {
                 setActiveTab={setActiveTab}
                 setSelectedVendor={setSelectedVendor}
                 setSelectedProduct={setSelectedProduct}
-                setSelectedCategory={setSelectedCategory}
+                setSelectedCategory={(catId) => {
+                  setSelectedCategory(catId);
+                  setSelectedSubcategory("all");
+                }}
               />
             )}
             {activeTab === "categories" && (
@@ -125,6 +130,8 @@ function MainApp() {
                 setSelectedProduct={setSelectedProduct}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
+                selectedSubcategory={selectedSubcategory}
+                setSelectedSubcategory={setSelectedSubcategory}
               />
             )}
             {activeTab === "stores" && (

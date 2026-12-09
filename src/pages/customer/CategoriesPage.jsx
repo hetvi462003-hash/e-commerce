@@ -7,7 +7,9 @@ export default function CategoriesPage({
   setActiveTab,
   setSelectedProduct,
   selectedCategory = "cat-1",
-  setSelectedCategory
+  setSelectedCategory,
+  selectedSubcategory: propSelectedSubcat,
+  setSelectedSubcategory: propSetSelectedSubcat
 }) {
   const { products, categories, vendors } = useMarketplace();
   // Default to first category instead of exposing a flat "All Products" catalog
@@ -19,7 +21,9 @@ export default function CategoriesPage({
     if (setSelectedCategory) setSelectedCategory(val);
   };
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedSubcat, setSelectedSubcat] = useState("all");
+  const [localSubcat, setLocalSubcat] = useState("all");
+  const selectedSubcat = propSelectedSubcat !== undefined ? propSelectedSubcat : localSubcat;
+  const setSelectedSubcat = propSetSelectedSubcat || setLocalSubcat;
   const [sortBy, setSortBy] = useState("newest");
   const [inStockOnly, setInStockOnly] = useState(false);
 
@@ -36,10 +40,18 @@ export default function CategoriesPage({
     const matchesSearch =
       p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()));
+    const subWords = selectedSubcat
+      .toLowerCase()
+      .split(/[\s&/]+/)
+      .filter((w) => w.length > 2);
     const matchesSub =
       selectedSubcat === "all" ||
-      p.title.toLowerCase().includes(selectedSubcat.toLowerCase().split(" ")[0]) ||
-      (p.description && p.description.toLowerCase().includes(selectedSubcat.toLowerCase().split(" ")[0]));
+      (p.subcategory && p.subcategory.toLowerCase() === selectedSubcat.toLowerCase()) ||
+      subWords.some(
+        (w) =>
+          p.title.toLowerCase().includes(w) ||
+          (p.description && p.description.toLowerCase().includes(w))
+      );
     const matchesStock = inStockOnly ? p.stock_count > 0 : true;
     return matchesCat && matchesSearch && matchesSub && matchesStock;
   });
@@ -62,10 +74,21 @@ export default function CategoriesPage({
             {" › "}
             <span>Categories</span>
             {" › "}
-            <span>{currentCategory?.name || "Catalog"}</span>
+            <span
+              style={{ cursor: selectedSubcat !== "all" ? "pointer" : "default", color: selectedSubcat !== "all" ? "#64748B" : "#00A896" }}
+              onClick={() => setSelectedSubcat("all")}
+            >
+              {currentCategory?.name || "Catalog"}
+            </span>
+            {selectedSubcat !== "all" && (
+              <>
+                {" › "}
+                <span>{selectedSubcat}</span>
+              </>
+            )}
           </div>
           <h1 style={{ fontSize: "2rem", fontWeight: 800, color: "#111827", marginBottom: "0.35rem" }}>
-            {currentCategory?.name || "Browse Categories"}
+            {selectedSubcat !== "all" ? selectedSubcat : currentCategory?.name || "Browse Categories"}
           </h1>
           <p style={{ color: "#64748B", fontSize: "0.95rem", margin: 0 }}>
             Explore verified Grand Cayman island stores & products in {currentCategory?.name}.
@@ -216,8 +239,30 @@ export default function CategoriesPage({
         {sortedProducts.length === 0 ? (
           <div style={{ textAlign: "center", padding: "4rem 1rem", background: "#F8FAFC", borderRadius: "16px", border: "1px solid #E5E7EB" }}>
             <Grid size={44} color="#94A3B8" style={{ marginBottom: "0.75rem" }} />
-            <h3 style={{ color: "#1E293B", fontSize: "1.2rem", fontWeight: 700 }}>No products found</h3>
-            <p style={{ color: "#64748B", fontSize: "0.88rem" }}>Try selecting another subcategory or clearing your filter.</p>
+            <h3 style={{ color: "#1E293B", fontSize: "1.2rem", fontWeight: 700 }}>
+              No products found{selectedSubcat !== "all" ? ` in "${selectedSubcat}"` : ""}
+            </h3>
+            <p style={{ color: "#64748B", fontSize: "0.88rem", marginBottom: selectedSubcat !== "all" ? "1rem" : 0 }}>
+              Try selecting another subcategory or viewing all items in {currentCategory?.name}.
+            </p>
+            {selectedSubcat !== "all" && (
+              <button
+                type="button"
+                onClick={() => setSelectedSubcat("all")}
+                style={{
+                  background: "#0F172A",
+                  color: "#FFFFFF",
+                  border: "none",
+                  borderRadius: "10px",
+                  padding: "0.55rem 1.15rem",
+                  fontSize: "0.84rem",
+                  fontWeight: 700,
+                  cursor: "pointer"
+                }}
+              >
+                View All in {currentCategory?.name}
+              </button>
+            )}
           </div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: "1.5rem" }}>
