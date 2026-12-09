@@ -207,10 +207,10 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
               <div style={{
                 display: "flex",
                 alignItems: "center",
-                background: isDarkMode ? "#1E293B" : "#F1F5F9",
+                background: isDarkMode ? "#1E293B" : "#F3F5F8",
                 borderRadius: "999px",
-                padding: "0.25rem 0.35rem 0.25rem 1rem",
-                border: isDarkMode ? "1.5px solid #334155" : "1.5px solid #CBD5E1",
+                padding: "0.25rem 0.35rem 0.25rem 1.05rem",
+                border: isDarkMode ? "1px solid #334155" : "1px solid rgba(15, 23, 42, 0.07)",
                 transition: "all 0.2s ease"
               }}>
                 <input
@@ -357,14 +357,14 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 <span>Sell With Us</span>
               </button>
 
-              {/* Simple Support Button (WhatsApp wording removed) */}
+              {/* Simple Support Button (Soft Pill) */}
               <button
                 type="button"
                 onClick={() => setActiveTab("contact")}
                 className="hide-on-mobile"
                 style={{
-                  background: "#0F172A",
-                  color: "#FFFFFF",
+                  background: "#F3F5F8",
+                  color: "#334155",
                   padding: "0.45rem 0.85rem",
                   borderRadius: "999px",
                   fontSize: "0.8rem",
@@ -372,11 +372,11 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "0.35rem",
-                  border: "none",
+                  border: "1px solid rgba(15, 23, 42, 0.06)",
                   cursor: "pointer"
                 }}
               >
-                <HelpCircle size={14} color="#00E5C9" />
+                <HelpCircle size={14} color="#00A896" />
                 <span>Support</span>
               </button>
 
@@ -391,7 +391,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   gap: "0.45rem",
                   padding: "0.32rem 0.75rem",
                   borderRadius: "999px",
-                  border: "1.5px solid #CBD5E1",
+                  border: "1px solid rgba(15, 23, 42, 0.08)",
                   background: isAccountDrawerOpen ? "#F1F5F9" : "#FFFFFF",
                   transition: "all 0.15s ease",
                   userSelect: "none"
@@ -533,20 +533,20 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   onClick={() => (isMegaMenuOpen ? setIsMegaMenuOpen(false) : openMegaMenu())}
                   onMouseEnter={openMegaMenu}
                   style={{
-                    background: isMegaMenuOpen ? "#0F172A" : "#F8FAFC",
-                    color: isMegaMenuOpen ? "#FFFFFF" : "#0F172A",
+                    background: isMegaMenuOpen ? "#FFF7ED" : "#F8FAFC",
+                    color: isMegaMenuOpen ? "#C2410C" : "#1E293B",
                     padding: "0.38rem 0.9rem",
                     borderRadius: "999px",
                     fontSize: "0.82rem",
-                    fontWeight: 800,
-                    border: "1px solid #CBD5E1",
+                    fontWeight: 700,
+                    border: isMegaMenuOpen ? "1px solid #FED7AA" : "1px solid rgba(15, 23, 42, 0.08)",
                     cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "0.35rem"
                   }}
                 >
-                  <Grid size={14} color={isMegaMenuOpen ? "#00E5C9" : "#F97316"} />
+                  <Grid size={14} color="#EA580C" />
                   <span>All Categories</span>
                   <ChevronDown size={14} />
                 </button>
@@ -557,12 +557,12 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                     setActiveTab("home");
                   }}
                   style={{
-                    background: activeTab === "home" ? "#0F172A" : "transparent",
-                    color: activeTab === "home" ? "#FFFFFF" : "#334155",
+                    background: activeTab === "home" ? "#F1F5F9" : "transparent",
+                    color: activeTab === "home" ? "#0F172A" : "#475569",
                     padding: "0.35rem 0.85rem",
                     borderRadius: "999px",
                     fontSize: "0.82rem",
-                    fontWeight: 700,
+                    fontWeight: activeTab === "home" ? 700 : 600,
                     border: "none",
                     cursor: "pointer"
                   }}

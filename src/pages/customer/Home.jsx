@@ -73,19 +73,18 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
   const specialOffers = activeProducts.filter((p) => p.is_special_offer);
 
   return (
-    <div style={{ background: "#FFFFFF", minHeight: "100vh", paddingBottom: "2.5rem" }}>
+    <div style={{ background: "#FAFBFD", minHeight: "100vh", paddingBottom: "3rem" }}>
 
       {/* 1. MULTI-BANNER HERO SLIDER (Fixed Aspect Ratio: 1440 x 440 px) */}
-      <section style={{ paddingTop: "1.25rem", marginBottom: "2.25rem" }}>
+      <section style={{ paddingTop: "1.5rem", marginBottom: "2.75rem" }}>
         <div className="container">
           <div
             style={{
               position: "relative",
-              borderRadius: "20px",
+              borderRadius: "22px",
               overflow: "hidden",
-              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.06)",
-              border: "1px solid #F1F5F9",
-              background: "#0F172A",
+              boxShadow: "0 10px 30px rgba(15, 23, 42, 0.07)",
+              background: "#F1F5F9",
               aspectRatio: "1440 / 440",
               width: "100%"
             }}
@@ -189,15 +188,15 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
         </div>
       </section>
 
-      {/* 2. SHOP BY CATEGORY (Larger, well-proportioned Category Cards; "All Products" removed) */}
-      <section id="categories-section" className="container" style={{ marginBottom: "2.75rem" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-          <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
+      {/* 2. SHOP BY CATEGORY (Soft, Clean Cards matching Reference Site) */}
+      <section id="categories-section" className="container" style={{ marginBottom: "3.25rem" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.35rem" }}>
+          <h2 style={{ fontSize: "1.45rem", color: "#0F172A", fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
             Shop by Category
           </h2>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 175px), 1fr))", gap: "1.25rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 165px), 1fr))", gap: "1.1rem" }}>
           {categories.map((cat) => (
             <div
               key={cat.id}
@@ -208,32 +207,29 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
               style={{
                 background: "#FFFFFF",
                 borderRadius: "18px",
-                border: "1px solid #E5E7EB",
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-                padding: "1rem",
+                border: "1px solid rgba(15, 23, 42, 0.05)",
+                boxShadow: "0 2px 10px rgba(15, 23, 42, 0.03)",
+                padding: "0.65rem",
                 textAlign: "center",
                 cursor: "pointer",
-                transition: "transform 0.2s ease, box-shadow 0.2s ease"
+                transition: "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1)"
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 10px 22px rgba(0, 0, 0, 0.08)";
+                e.currentTarget.style.boxShadow = "0 12px 26px rgba(15, 23, 42, 0.07)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 2px 8px rgba(0, 0, 0, 0.04)";
+                e.currentTarget.style.boxShadow = "0 2px 10px rgba(15, 23, 42, 0.03)";
               }}
             >
               <div
                 style={{
-                  height: "145px",
+                  height: "130px",
                   width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: "0.85rem",
+                  marginBottom: "0.65rem",
                   overflow: "hidden",
-                  borderRadius: "12px",
+                  borderRadius: "14px",
                   background: "#F8FAFC"
                 }}
               >
@@ -248,7 +244,7 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
                   }}
                 />
               </div>
-              <div style={{ fontWeight: 700, fontSize: "0.94rem", color: "#111827" }}>
+              <div style={{ fontWeight: 600, fontSize: "0.88rem", color: "#1E293B", paddingBottom: "0.2rem" }}>
                 {cat.name}
               </div>
             </div>
@@ -258,9 +254,9 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
 
       {/* 3. FEATURED PRODUCTS (Admin-curated, Max 10 items, replaces Cayman's Choice) */}
       {featuredProducts.length > 0 && (
-        <section id="featured-products-section" className="container" style={{ marginBottom: "2.75rem" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-            <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
+        <section id="featured-products-section" className="container" style={{ marginBottom: "3.25rem" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.35rem" }}>
+            <h2 style={{ fontSize: "1.45rem", color: "#0F172A", fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
               Featured
             </h2>
           </div>
@@ -278,9 +274,9 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
       )}
 
       {/* 4. NEW ARRIVALS (Compact recent additions) */}
-      <section id="new-arrivals-section" className="container" style={{ marginBottom: "2.75rem" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-          <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
+      <section id="new-arrivals-section" className="container" style={{ marginBottom: "3.25rem" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.35rem" }}>
+          <h2 style={{ fontSize: "1.45rem", color: "#0F172A", fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
             New Arrivals
           </h2>
 
@@ -318,10 +314,10 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
 
       {/* 5. SPECIAL OFFERS (Controlled by SuperAdmin ON/OFF Switch & Curated Products) */}
       {showSpecialOffers && specialOffers.length > 0 && (
-        <section id="special-offers-section" className="container" style={{ marginBottom: "3rem" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-            <h2 style={{ fontSize: "1.55rem", color: "#111827", fontWeight: 800, margin: 0 }}>
-              Special Offers & Deals
+        <section id="special-offers-section" className="container" style={{ marginBottom: "3.25rem" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.35rem" }}>
+            <h2 style={{ fontSize: "1.45rem", color: "#0F172A", fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
+              Special Offers &amp; Deals
             </h2>
 
             <button
@@ -357,11 +353,11 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
         </section>
       )}
 
-      {/* 5. WHY SHOP WITH US (Short Bullet Pointers Only; Pickup/Delivery, 1-Tap Reserve, WhatsApp Live & Dark Banner Removed) */}
-      <section style={{ padding: "2.75rem 0", background: "#F8FAFC", borderTop: "1px solid #E2E8F0", borderBottom: "1px solid #E2E8F0", marginBottom: "3rem" }}>
+      {/* 5. WHY SHOP WITH US (Short Bullet Pointers Only; Soft Clean Cards) */}
+      <section style={{ padding: "3rem 0", background: "#F3F5F8", borderTop: "1px solid rgba(15, 23, 42, 0.05)", borderBottom: "1px solid rgba(15, 23, 42, 0.05)", marginBottom: "3.25rem" }}>
         <div className="container">
           <div style={{ marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.65rem", color: "#0F172A", fontWeight: 900, margin: 0 }}>
+            <h2 style={{ fontSize: "1.45rem", color: "#0F172A", fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
               Why Shop With Us
             </h2>
           </div>
@@ -369,26 +365,26 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1rem" }}>
             {[
               {
-                icon: <Store size={20} color="#0D9488" />,
-                bg: "#CCFBF1",
+                icon: <Store size={19} color="#0D9488" />,
+                bg: "#ECFDF5",
                 title: "Shop Local Stores",
                 point: "Verified Grand Cayman boutiques & businesses"
               },
               {
-                icon: <ShieldCheck size={20} color="#16A34A" />,
-                bg: "#DCFCE7",
+                icon: <ShieldCheck size={19} color="#16A34A" />,
+                bg: "#F0FDF4",
                 title: "Quality Products",
                 point: "100% genuine local goods & luxury items"
               },
               {
-                icon: <MessageSquare size={20} color="#EA580C" />,
-                bg: "#FFEDD5",
+                icon: <MessageSquare size={19} color="#EA580C" />,
+                bg: "#FFF7ED",
                 title: "Message Seller Directly",
                 point: "Ask questions or make offers before ordering"
               },
               {
-                icon: <HelpCircle size={20} color="#2563EB" />,
-                bg: "#DBEAFE",
+                icon: <HelpCircle size={19} color="#2563EB" />,
+                bg: "#EFF6FF",
                 title: "Dedicated Support",
                 point: "Local customer assistance & vendor oversight"
               }
@@ -397,22 +393,23 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
                 key={idx}
                 style={{
                   background: "#FFFFFF",
-                  borderRadius: "14px",
-                  border: "1px solid #E2E8F0",
-                  padding: "1.15rem",
+                  borderRadius: "18px",
+                  border: "1px solid rgba(15, 23, 42, 0.05)",
+                  boxShadow: "0 2px 10px rgba(15, 23, 42, 0.03)",
+                  padding: "1.2rem",
                   display: "flex",
                   alignItems: "flex-start",
                   gap: "0.85rem"
                 }}
               >
-                <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: item.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: item.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   {item.icon}
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.98rem", fontWeight: 800, color: "#0F172A", marginBottom: "0.2rem" }}>
+                  <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#0F172A", marginBottom: "0.2rem" }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: "0.82rem", color: "#64748B", lineHeight: 1.4, display: "flex", alignItems: "center", gap: "0.3rem" }}>
+                  <div style={{ fontSize: "0.81rem", color: "#64748B", lineHeight: 1.45, display: "flex", alignItems: "center", gap: "0.3rem" }}>
                     <CheckCircle2 size={13} color="#00A896" style={{ flexShrink: 0 }} />
                     <span>{item.point}</span>
                   </div>
@@ -425,11 +422,11 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
 
       {/* 8. KEEP UP WITH CAYMAN MARKETPLACE (Email Newsletter Only; Follow WhatsApp Button Removed) */}
       <section className="container" style={{ marginBottom: "2.5rem" }}>
-        <div style={{ maxWidth: "580px", margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: "1.55rem", fontWeight: 800, color: "#111827", marginBottom: "0.45rem" }}>
+        <div style={{ maxWidth: "560px", margin: "0 auto", textAlign: "center" }}>
+          <h2 style={{ fontSize: "1.4rem", fontWeight: 700, color: "#0F172A", letterSpacing: "-0.02em", marginBottom: "0.45rem" }}>
             Keep up with Cayman Marketplace
           </h2>
-          <p style={{ color: "#6B7280", fontSize: "0.92rem", marginBottom: "1.5rem" }}>
+          <p style={{ color: "#64748B", fontSize: "0.9rem", marginBottom: "1.35rem" }}>
             Get new store openings and exclusive island offers in your inbox.
           </p>
 
@@ -532,11 +529,11 @@ export default function Home({ setActiveTab, setSelectedProduct, setSelectedCate
             </button>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
-              <div style={{ height: "320px", background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}>
+              <div style={{ height: "340px", background: "#F8FAFC", display: "flex", alignItems: "center", justifyContent: "center", padding: "0.75rem" }}>
                 <img
                   src={quickViewProduct.images[0]}
                   alt={quickViewProduct.title}
-                  style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "14px" }}
                 />
               </div>
 

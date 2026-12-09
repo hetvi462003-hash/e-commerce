@@ -64,7 +64,7 @@ export default function CategoriesPage({
   });
 
   return (
-    <div style={{ background: "#FFFFFF", minHeight: "85vh", paddingBottom: "5rem" }}>
+    <div style={{ background: "#FAFBFD", minHeight: "85vh", paddingBottom: "5rem" }}>
       <div className="container" style={{ padding: "2.25rem 1.25rem" }}>
 
         {/* Header with Breadcrumb */}
@@ -105,14 +105,14 @@ export default function CategoriesPage({
                 setSelectedSubcat("all");
               }}
               style={{
-                background: activeCatId === c.id ? "#0F172A" : "#FFFFFF",
-                color: activeCatId === c.id ? "#FFFFFF" : "#334155",
+                background: activeCatId === c.id ? "#FFF7ED" : "#FFFFFF",
+                color: activeCatId === c.id ? "#C2410C" : "#475569",
                 border: "1px solid",
-                borderColor: activeCatId === c.id ? "#0F172A" : "#D1D5DB",
+                borderColor: activeCatId === c.id ? "#FED7AA" : "rgba(15, 23, 42, 0.08)",
                 padding: "0.48rem 1.15rem",
                 borderRadius: "999px",
                 fontSize: "0.84rem",
-                fontWeight: 700,
+                fontWeight: activeCatId === c.id ? 700 : 600,
                 cursor: "pointer",
                 flexShrink: 0
               }}
