@@ -66,175 +66,157 @@ export default function RoleBanner({ setActiveTab }) {
     openAuthModal(role);
   };
 
-  // 1. CUSTOMER TOP UTILITY BAR (100% Real, Clean, No Demo Badges)
+  // 1. CUSTOMER TOP UTILITY BAR (Clean right-aligned Time, Temp, Currency & Sign In)
   if (userRole === "customer") {
     return (
       <div
+        style={{
+          background: "#040912",
+          color: "#94A3B8",
+          padding: "0.38rem 1.25rem",
+          fontSize: "0.76rem",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+          position: "relative",
+          zIndex: 101
+        }}
+      >
+        <div
+          className="container"
           style={{
-            background: "#040912",
-            color: "#94A3B8",
-            padding: "0.42rem 1.75rem",
-            fontSize: "0.78rem",
-            borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
-            position: "relative",
-            zIndex: 101
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            flexWrap: "wrap",
+            gap: "1rem"
           }}
         >
-          <div
-            className="container"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "1rem"
-            }}
-          >
-            {/* Left: Island Info */}
-            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "#00E5C9", fontWeight: 700 }}>
-                <span className="pulse-dot"></span>
-                <span>Grand Cayman Island Marketplace</span>
-              </div>
-
-              <div className="role-banner-hide-mobile" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", color: "#64748B" }}>
-                <Clock size={12} color="#F59E0B" />
-                <span>Island Time: <strong style={{ color: "#E2E8F0" }}>{caymanTime || "11:35 AM EST"}</strong></span>
-              </div>
-
-              <div className="role-banner-hide-mobile" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", color: "#64748B" }}>
-                <span>☀️ 29°C Seven Mile Beach</span>
-              </div>
+          {/* Right-aligned Island Info, Currency & Account */}
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+            <div className="role-banner-hide-mobile" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", color: "#94A3B8" }}>
+              <Clock size={12} color="#F59E0B" />
+              <span><strong style={{ color: "#E2E8F0" }}>{caymanTime || "11:35 AM EST"}</strong></span>
             </div>
 
-            {/* Right: Currency Toggle & Real Portal Links */}
-            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
-              {/* Currency Toggle */}
-              <div
+            <div className="role-banner-hide-mobile" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", color: "#94A3B8" }}>
+              <span>☀️ 29°C</span>
+            </div>
+
+            {/* Currency Toggle */}
+            <div
+              style={{
+                display: "inline-flex",
+                background: "rgba(255, 255, 255, 0.06)",
+                padding: "2px",
+                borderRadius: "8px",
+                border: "1px solid rgba(255, 255, 255, 0.1)"
+              }}
+            >
+              <button
+                onClick={() => setCurrency("KYD")}
                 style={{
-                  display: "inline-flex",
-                  background: "rgba(255, 255, 255, 0.06)",
-                  padding: "2px",
-                  borderRadius: "8px",
-                  border: "1px solid rgba(255, 255, 255, 0.1)"
+                  background: currency === "KYD" ? "rgba(0, 229, 201, 0.2)" : "transparent",
+                  color: currency === "KYD" ? "#00E5C9" : "#94A3B8",
+                  padding: "0.18rem 0.5rem",
+                  borderRadius: "6px",
+                  fontSize: "0.72rem",
+                  fontWeight: currency === "KYD" ? 800 : 600,
+                  border: "none",
+                  cursor: "pointer"
                 }}
               >
-                <button
-                  onClick={() => setCurrency("KYD")}
-                  style={{
-                    background: currency === "KYD" ? "rgba(0, 229, 201, 0.2)" : "transparent",
-                    color: currency === "KYD" ? "#00E5C9" : "#64748B",
-                    padding: "0.2rem 0.55rem",
-                    borderRadius: "6px",
-                    fontSize: "0.72rem",
-                    fontWeight: currency === "KYD" ? 800 : 600,
-                    border: "none",
-                    cursor: "pointer"
-                  }}
-                >
-                  KYD ($)
-                </button>
-                <button
-                  onClick={() => setCurrency("USD")}
-                  style={{
-                    background: currency === "USD" ? "rgba(0, 229, 201, 0.2)" : "transparent",
-                    color: currency === "USD" ? "#00E5C9" : "#64748B",
-                    padding: "0.2rem 0.55rem",
-                    borderRadius: "6px",
-                    fontSize: "0.72rem",
-                    fontWeight: currency === "USD" ? 800 : 600,
-                    border: "none",
-                    cursor: "pointer"
-                  }}
-                >
-                  USD ($)
-                </button>
-              </div>
+                CI$
+              </button>
+              <button
+                onClick={() => setCurrency("USD")}
+                style={{
+                  background: currency === "USD" ? "rgba(0, 229, 201, 0.2)" : "transparent",
+                  color: currency === "USD" ? "#00E5C9" : "#94A3B8",
+                  padding: "0.18rem 0.5rem",
+                  borderRadius: "6px",
+                  fontSize: "0.72rem",
+                  fontWeight: currency === "USD" ? 800 : 600,
+                  border: "none",
+                  cursor: "pointer"
+                }}
+              >
+                US$
+              </button>
+            </div>
 
-              {/* Persistent Customer Account / Sign In */}
-              {isCustomerLoggedIn ? (
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                  <button
-                    id="customer-account-btn"
-                    onClick={() => setActiveTab && setActiveTab("my-orders")}
-                    style={{
-                      background: "rgba(0, 229, 201, 0.12)",
-                      border: "1px solid rgba(0, 229, 201, 0.35)",
-                      color: "#00E5C9",
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      padding: "0.25rem 0.75rem",
-                      borderRadius: "8px",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "0.35rem",
-                      transition: "all 0.2s"
-                    }}
-                    title="View My Orders & Account"
-                  >
-                    <User size={13} color="#00E5C9" />
-                    <span>Hi, {customerDisplayName}</span>
-                  </button>
-                  <button
-                    id="customer-signout-btn"
-                    onClick={() => {
-                      clearCustomerSession();
-                      if (setActiveTab) setActiveTab("home");
-                    }}
-                    style={{
-                      background: "rgba(255, 255, 255, 0.06)",
-                      border: "1px solid rgba(255, 255, 255, 0.1)",
-                      color: "#CBD5E1",
-                      fontSize: "0.74rem",
-                      fontWeight: 600,
-                      padding: "0.25rem 0.55rem",
-                      borderRadius: "8px",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "0.25rem",
-                      transition: "all 0.2s"
-                    }}
-                    title="Sign Out"
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.color = "#FF6B6B";
-                      e.currentTarget.style.borderColor = "rgba(255, 107, 107, 0.4)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.color = "#CBD5E1";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)";
-                    }}
-                  >
-                    <LogOut size={12} />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              ) : (
+            {/* Persistent Customer Account / Sign In */}
+            {isCustomerLoggedIn ? (
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
                 <button
-                  id="customer-signin-btn"
-                  onClick={() => openAuth("customer")}
+                  id="customer-account-btn"
+                  onClick={() => setActiveTab && setActiveTab("my-orders")}
                   style={{
-                    background: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(255, 255, 255, 0.12)",
-                    color: "#FFFFFF",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
-                    padding: "0.25rem 0.75rem",
+                    background: "rgba(0, 229, 201, 0.12)",
+                    border: "1px solid rgba(0, 229, 201, 0.35)",
+                    color: "#00E5C9",
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    padding: "0.2rem 0.65rem",
                     borderRadius: "8px",
                     cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "0.35rem"
                   }}
+                  title="View My Orders & Account"
                 >
-                  <User size={13} color="#00E5C9" />
-                  <span>Sign In</span>
+                  <User size={12} color="#00E5C9" />
+                  <span>Hi, {customerDisplayName}</span>
                 </button>
-              )}
-            </div>
+                <button
+                  id="customer-signout-btn"
+                  onClick={() => {
+                    clearCustomerSession();
+                    if (setActiveTab) setActiveTab("home");
+                  }}
+                  style={{
+                    background: "rgba(255, 255, 255, 0.06)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                    color: "#CBD5E1",
+                    fontSize: "0.72rem",
+                    fontWeight: 600,
+                    padding: "0.2rem 0.5rem",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.25rem"
+                  }}
+                  title="Sign Out"
+                >
+                  <LogOut size={11} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                id="customer-signin-btn"
+                onClick={() => openAuth("customer")}
+                style={{
+                  background: "rgba(255, 255, 255, 0.08)",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  color: "#FFFFFF",
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  padding: "0.22rem 0.7rem",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem"
+                }}
+              >
+                <User size={12} color="#00E5C9" />
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         </div>
+      </div>
     );
   }
 

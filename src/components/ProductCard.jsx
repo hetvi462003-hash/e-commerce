@@ -111,7 +111,7 @@ export default function ProductCard({ product, onSelectProduct }) {
       {/* Product Image */}
       <div
         style={{
-          height: "260px",
+          height: "240px",
           width: "100%",
           display: "flex",
           alignItems: "center",
@@ -155,7 +155,7 @@ export default function ProductCard({ product, onSelectProduct }) {
           fontSize: "0.76rem",
           color: "#6B7280",
           fontWeight: 600,
-          marginBottom: "0.6rem",
+          marginBottom: "0.55rem",
           cursor: "pointer"
         }}
       >
@@ -169,8 +169,8 @@ export default function ProductCard({ product, onSelectProduct }) {
           fontWeight: 700,
           color: "#111827",
           lineHeight: 1.35,
-          marginBottom: "0.5rem",
-          minHeight: "2.6em",
+          marginBottom: "0.45rem",
+          minHeight: "2.7em",
           display: "-webkit-box",
           WebkitLineClamp: 2,
           WebkitBoxOrient: "vertical",
@@ -180,11 +180,12 @@ export default function ProductCard({ product, onSelectProduct }) {
         {product.title}
       </h4>
 
-      {/* Color / Variant Dots (EE345 style) */}
-      <div style={{ display: "flex", gap: "0.35rem", marginBottom: "0.6rem", minHeight: "14px" }}>
-        <span style={{ width: "12px", height: "12px", borderRadius: "50%", background: "#3B82F6", display: "inline-block" }} />
-        <span style={{ width: "12px", height: "12px", borderRadius: "50%", background: "#EC4899", display: "inline-block" }} />
-      </div>
+      {/* Store Attribution */}
+      {product.vendor_name && (
+        <div style={{ fontSize: "0.75rem", color: "#00A896", fontWeight: 700, marginBottom: "0.45rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          Sold by: {product.vendor_name}
+        </div>
+      )}
 
       {/* Price */}
       <div style={{ display: "flex", alignItems: "baseline", gap: "0.4rem", marginBottom: "0.5rem" }}>
@@ -196,16 +197,6 @@ export default function ProductCard({ product, onSelectProduct }) {
             (~${priceUSD} USD)
           </span>
         )}
-      </div>
-
-      {/* Badges Pills (EE345 style) */}
-      <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", marginBottom: "0.5rem" }}>
-        <span style={{ background: "#F1F5F9", color: "#475569", fontSize: "0.65rem", fontWeight: 700, padding: "0.15rem 0.45rem", borderRadius: "3px" }}>
-          NEW ARRIVAL
-        </span>
-        <span style={{ background: "#F1F5F9", color: "#475569", fontSize: "0.65rem", fontWeight: 700, padding: "0.15rem 0.45rem", borderRadius: "3px" }}>
-          Cayman's Choice
-        </span>
       </div>
 
       {/* Stock Status */}

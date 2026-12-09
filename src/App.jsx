@@ -19,6 +19,7 @@ import CheckoutPage from "./pages/customer/CheckoutPage";
 import MyOrdersPage from "./pages/customer/MyOrdersPage";
 import FaqPage from "./pages/customer/FaqPage";
 import ContactPage from "./pages/customer/ContactPage";
+import InquiriesPage from "./pages/shared/InquiriesPage";
 
 // Vendor Pages
 import VendorDashboard from "./pages/vendor/VendorDashboard";
@@ -37,9 +38,11 @@ import AdminReviews from "./pages/admin/AdminReviews";
 function MainApp() {
   const {
     userRole,
+    setUserRole,
     activeVendor,
     isAuthModalOpen,
     authModalRole,
+    openAuthModal,
     closeAuthModal
   } = useMarketplace();
 
@@ -52,14 +55,39 @@ function MainApp() {
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  // Dedicated Private SuperAdmin URL Route (/admin like WordPress /wp-admin)
+  useEffect(() => {
+    const checkAdminPath = () => {
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, "");
+      if (path === "/admin") {
+        if (userRole === "admin") {
+          setActiveTab("admin-dashboard");
+        } else if (openAuthModal) {
+          openAuthModal("admin");
+        }
+      }
+    };
+    checkAdminPath();
+    window.addEventListener("popstate", checkAdminPath);
+    return () => window.removeEventListener("popstate", checkAdminPath);
+  }, []);
+
   // Switch default tab when role changes
   useEffect(() => {
     if (userRole === "customer") {
       setActiveTab("home");
+      if (window.location.pathname.toLowerCase().startsWith("/admin")) {
+        try {
+          window.history.replaceState({}, "", "/");
+        } catch (e) {}
+      }
     } else if (userRole === "vendor") {
       setActiveTab("vendor-dashboard");
     } else if (userRole === "admin") {
       setActiveTab("admin-dashboard");
+      try {
+        window.history.replaceState({}, "", "/admin");
+      } catch (e) {}
     }
   }, [userRole]);
 
@@ -132,6 +160,9 @@ function MainApp() {
             {activeTab === "my-orders" && (
               <MyOrdersPage setActiveTab={setActiveTab} />
             )}
+            {activeTab === "my-inquiries" && (
+              <InquiriesPage mode="customer" setActiveTab={setActiveTab} />
+            )}
             {activeTab === "faq" && (
               <FaqPage />
             )}
@@ -147,6 +178,7 @@ function MainApp() {
             {activeTab === "vendor-dashboard" && <VendorDashboard setActiveTab={setActiveTab} />}
             {activeTab === "vendor-products" && <VendorProducts />}
             {activeTab === "vendor-orders" && <VendorOrders />}
+            {activeTab === "vendor-inquiries" && <InquiriesPage mode="vendor" setActiveTab={setActiveTab} />}
             {activeTab === "vendor-profile" && <VendorProfile />}
             {activeTab === "vendor-reviews" && <VendorReviews />}
           </>

@@ -54,11 +54,10 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
     userRole,
     setUserRole,
     showToast,
-    CENTRAL_MARKETPLACE_WHATSAPP,
-    themeMode,
-    setThemeMode,
-    isDarkMode
+    showSpecialOffers,
+    inquiries = []
   } = useMarketplace();
+  const isDarkMode = false;
 
   // Close on Escape key press
   useEffect(() => {
@@ -274,100 +273,6 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
             </div>
           )}
 
-          {/* Theme Appearance Pill (Mobile Friendly) */}
-          <div style={{
-            marginTop: "1rem",
-            paddingTop: "0.85rem",
-            borderTop: "1px solid rgba(255, 255, 255, 0.12)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between"
-          }}>
-            <span style={{ fontSize: "0.75rem", color: "#94A3B8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Theme Mode
-            </span>
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              background: "rgba(255, 255, 255, 0.08)",
-              borderRadius: "999px",
-              padding: "0.2rem 0.3rem",
-              gap: "0.25rem"
-            }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setThemeMode("light");
-                  if (showToast) showToast("☀️ Light mode activated");
-                }}
-                style={{
-                  background: themeMode === "light" ? "#B8EBD0" : "transparent",
-                  color: themeMode === "light" ? "#0B1E36" : "#CBD5E1",
-                  border: "none",
-                  borderRadius: "50%",
-                  width: "26px",
-                  height: "26px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  padding: 0,
-                  transition: "all 0.15s ease"
-                }}
-                title="Light mode"
-              >
-                <Sun size={13} strokeWidth={2.2} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setThemeMode("dark");
-                  if (showToast) showToast("🌙 Dark mode activated");
-                }}
-                style={{
-                  background: themeMode === "dark" ? "#00A896" : "transparent",
-                  color: themeMode === "dark" ? "#FFFFFF" : "#CBD5E1",
-                  border: "none",
-                  borderRadius: "50%",
-                  width: "26px",
-                  height: "26px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  padding: 0,
-                  transition: "all 0.15s ease"
-                }}
-                title="Dark mode"
-              >
-                <Moon size={13} strokeWidth={2.2} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setThemeMode("system");
-                  if (showToast) showToast("💻 System theme synchronized");
-                }}
-                style={{
-                  background: themeMode === "system" ? "rgba(255, 255, 255, 0.2)" : "transparent",
-                  color: themeMode === "system" ? "#FFFFFF" : "#CBD5E1",
-                  border: "none",
-                  borderRadius: "50%",
-                  width: "26px",
-                  height: "26px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  padding: 0,
-                  transition: "all 0.15s ease"
-                }}
-                title="System mode"
-              >
-                <Monitor size={13} strokeWidth={2.2} />
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* 📦 02. SECTION: YOUR SHORTCUTS (EE345 Pill Chips) */}
@@ -517,15 +422,9 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
               </div>
             </div>
 
-            {/* Tile 3: Today's Deals */}
+            {/* Tile 3: Browse Stores */}
             <div
-              onClick={() => {
-                handleNav("home");
-                setTimeout(() => {
-                  const el = document.getElementById("special-offers-section");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }, 100);
-              }}
+              onClick={() => handleNav("stores")}
               style={{
                 background: "#FFFBEB",
                 border: "1px solid #FEF3C7",
@@ -539,10 +438,10 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
               <div style={{ color: "#D97706", marginBottom: "0.25rem", display: "flex", justifyContent: "center" }}>
-                <Tag size={20} />
+                <Store size={20} />
               </div>
               <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "#B45309", lineHeight: 1.2 }}>
-                Today's Deals
+                Browse Stores
               </div>
             </div>
           </div>
@@ -647,29 +546,85 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
               <span>Track Orders & History</span>
             </div>
 
-            {/* WhatsApp Support */}
-            <a
-              href={`https://wa.me/${CENTRAL_MARKETPLACE_WHATSAPP || "13459492299"}?text=Hello%20Cayman%20Marketplace%2C%20I%20have%20an%20inquiry.`}
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Seller Messages & Offers */}
+            <div
+              onClick={() => handleNav("my-inquiries")}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "0.65rem 0.75rem",
+                borderRadius: "10px",
+                cursor: "pointer",
+                fontSize: "0.86rem",
+                color: "#1E293B",
+                fontWeight: 600,
+                transition: "background 0.15s ease"
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = "#F8FAFC")}
+              onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <MessageCircle size={16} color="#0284C7" />
+                <span>My Messages & Offers</span>
+              </div>
+              {inquiries.length > 0 && (
+                <span style={{ background: "#E0F2FE", color: "#0369A1", fontSize: "0.72rem", fontWeight: 800, padding: "0.1rem 0.45rem", borderRadius: "999px" }}>
+                  {inquiries.length}
+                </span>
+              )}
+            </div>
+
+            {/* Sell With Us */}
+            <div
+              onClick={() => {
+                onClose();
+                if (userRole === "vendor") {
+                  setActiveTab("vendor-dashboard");
+                } else if (openAuthModal) {
+                  openAuthModal("vendor");
+                }
+              }}
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: "0.75rem",
                 padding: "0.65rem 0.75rem",
                 borderRadius: "10px",
-                textDecoration: "none",
+                cursor: "pointer",
                 fontSize: "0.86rem",
-                color: "#16A34A",
+                color: "#EA580C",
                 fontWeight: 700,
                 transition: "background 0.15s ease"
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "#F0FDF4")}
+              onMouseEnter={(e) => (e.currentTarget.style.background = "#FFF7ED")}
               onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
             >
-              <MessageCircle size={16} color="#25D366" />
-              <span>WhatsApp Island Support</span>
-            </a>
+              <Store size={16} color="#EA580C" />
+              <span>Sell With Us (Merchant Portal)</span>
+            </div>
+
+            {/* Support */}
+            <div
+              onClick={() => handleNav("contact")}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.75rem",
+                padding: "0.65rem 0.75rem",
+                borderRadius: "10px",
+                cursor: "pointer",
+                fontSize: "0.86rem",
+                color: "#0F766E",
+                fontWeight: 700,
+                transition: "background 0.15s ease"
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = "#F0FDFA")}
+              onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+            >
+              <MessageCircle size={16} color="#00A896" />
+              <span>Marketplace Support</span>
+            </div>
 
             {/* FAQ */}
             <div
@@ -690,7 +645,7 @@ export default function AccountDrawer({ isOpen, onClose, setActiveTab, setSelect
               onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
             >
               <HelpCircle size={16} color="#64748B" />
-              <span>FAQ & Island Delivery Guide</span>
+              <span>FAQ & Help Center</span>
             </div>
           </div>
         </div>

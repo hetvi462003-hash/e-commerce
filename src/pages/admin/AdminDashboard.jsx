@@ -17,11 +17,61 @@ import {
   MapPin,
   FileSpreadsheet,
   Compass,
-  Star
+  Star,
+  Tag,
+  Plus,
+  Trash2,
+  Power,
+  AlertTriangle
 } from "lucide-react";
 
 export default function AdminDashboard({ setActiveTab }) {
-  const { vendors, orders, reviews = [], formatPrice, showToast } = useMarketplace();
+  const {
+    vendors,
+    orders,
+    reviews = [],
+    formatPrice,
+    showToast,
+    showSpecialOffers,
+    toggleSpecialOffers,
+    coupons = [],
+    addCoupon,
+    toggleCoupon,
+    deleteCoupon,
+    complaints = []
+  } = useMarketplace();
+
+  const [newCode, setNewCode] = useState("");
+  const [newType, setNewType] = useState("percent");
+  const [newValue, setNewValue] = useState("");
+  const [newMinOrder, setNewMinOrder] = useState("");
+  const [newVendorId, setNewVendorId] = useState("all");
+
+  const pendingComplaintsCount = complaints.filter((c) => c.status === "pending").length;
+
+  const handleCreateCoupon = (e) => {
+    e.preventDefault();
+    const cleanCode = newCode.trim().toUpperCase();
+    const numVal = Number(newValue);
+    if (!cleanCode || isNaN(numVal) || numVal <= 0) {
+      showToast("Enter a valid coupon code and positive discount value.", "warning");
+      return;
+    }
+    const targetVendor = vendors.find((v) => v.id === newVendorId);
+    addCoupon({
+      code: cleanCode,
+      discount_type: newType,
+      discount_value: numVal,
+      min_order: Number(newMinOrder) || 0,
+      vendor_id: newVendorId === "all" ? null : newVendorId,
+      vendor_name: newVendorId === "all" ? "All Stores" : targetVendor?.store_name || "Store",
+      description: newType === "percent" ? `${numVal}% Off Storewide` : `CI$${numVal} Off Order`
+    });
+    setNewCode("");
+    setNewValue("");
+    setNewMinOrder("");
+    setNewVendorId("all");
+  };
 
   // Metrics Calculations
   const completedOrders = orders.filter((o) => o.status === "Completed");
@@ -477,6 +527,201 @@ export default function AdminDashboard({ setActiveTab }) {
           </div>
         </div>
 
+        {/* 3.5 STOREFRONT VISIBILITY & PROMO CODE CONTROLS */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "1.25rem", marginBottom: "2rem" }}>
+          {/* Special Offers Visibility Toggle */}
+          <div style={{ background: "#FFFFFF", borderRadius: "20px", border: "1.5px solid #E2E8F0", padding: "1.5rem", boxShadow: "0 2px 10px rgba(0,0,0,0.04)", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "1rem" }}>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.75rem" }}>
+                <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0D9488", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                  Homepage Section Switch
+                </span>
+                <span style={{
+                  fontSize: "0.74rem",
+                  fontWeight: 800,
+                  padding: "0.2rem 0.65rem",
+                  borderRadius: "999px",
+                  background: showSpecialOffers ? "#DCFCE7" : "#F1F5F9",
+                  color: showSpecialOffers ? "#15803D" : "#475569",
+                  border: `1px solid ${showSpecialOffers ? "#BBF7D0" : "#CBD5E1"}`
+                }}>
+                  {showSpecialOffers ? "VISIBLE LIVE" : "HIDDEN"}
+                </span>
+              </div>
+              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#0F172A", marginBottom: "0.35rem" }}>
+                Special Offers & Flash Deals
+              </h3>
+              <p style={{ fontSize: "0.84rem", color: "#64748B", lineHeight: 1.5 }}>
+                Toggle whether the &ldquo;Special Offers&rdquo; section and &ldquo;Flash Deals&rdquo; navigation link appear on the live customer storefront.
+              </p>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", paddingTop: "0.75rem", borderTop: "1px solid #F1F5F9" }}>
+              <button
+                type="button"
+                onClick={toggleSpecialOffers}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  padding: "0.6rem 1.1rem",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: showSpecialOffers ? "#0D9488" : "#334155",
+                  color: "#FFFFFF",
+                  fontWeight: 800,
+                  fontSize: "0.84rem",
+                  cursor: "pointer"
+                }}
+              >
+                <Power size={15} />
+                <span>{showSpecialOffers ? "Turn OFF Special Offers" : "Turn ON Special Offers"}</span>
+              </button>
+
+              {pendingComplaintsCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("admin-vendors")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    padding: "0.55rem 0.85rem",
+                    borderRadius: "10px",
+                    border: "1px solid #FECACA",
+                    background: "#FEF2F2",
+                    color: "#B91C1C",
+                    fontWeight: 800,
+                    fontSize: "0.78rem",
+                    cursor: "pointer"
+                  }}
+                >
+                  <AlertTriangle size={14} />
+                  <span>{pendingComplaintsCount} Fraud Alert{pendingComplaintsCount > 1 ? "s" : ""}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Promo & Coupon Codes Manager */}
+          <div style={{ background: "#FFFFFF", borderRadius: "20px", border: "1.5px solid #E2E8F0", padding: "1.5rem", boxShadow: "0 2px 10px rgba(0,0,0,0.04)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.85rem" }}>
+              <h3 style={{ fontSize: "1.12rem", fontWeight: 800, color: "#0F172A", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <Tag size={18} color="#7C3AED" /> Checkout Promo & Coupon Codes
+              </h3>
+              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#64748B" }}>
+                {coupons.filter((c) => c.active).length} Active
+              </span>
+            </div>
+
+            <form onSubmit={handleCreateCoupon} style={{ display: "grid", gridTemplateColumns: "1.1fr 0.85fr 0.7fr 0.7fr auto", gap: "0.45rem", marginBottom: "0.9rem" }}>
+              <input
+                type="text"
+                placeholder="CODE (e.g. SAVE15)"
+                value={newCode}
+                onChange={(e) => setNewCode(e.target.value.toUpperCase())}
+                style={{ padding: "0.5rem 0.65rem", borderRadius: "8px", border: "1px solid #CBD5E1", fontSize: "0.8rem", fontWeight: 700 }}
+              />
+              <select
+                value={newType}
+                onChange={(e) => setNewType(e.target.value)}
+                style={{ padding: "0.5rem 0.5rem", borderRadius: "8px", border: "1px solid #CBD5E1", fontSize: "0.78rem", fontWeight: 600 }}
+              >
+                <option value="percent">% Off</option>
+                <option value="fixed">CI$ Off</option>
+              </select>
+              <input
+                type="number"
+                min="1"
+                step="0.5"
+                placeholder="Val"
+                value={newValue}
+                onChange={(e) => setNewValue(e.target.value)}
+                style={{ padding: "0.5rem 0.55rem", borderRadius: "8px", border: "1px solid #CBD5E1", fontSize: "0.8rem" }}
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Min CI$"
+                value={newMinOrder}
+                onChange={(e) => setNewMinOrder(e.target.value)}
+                style={{ padding: "0.5rem 0.55rem", borderRadius: "8px", border: "1px solid #CBD5E1", fontSize: "0.8rem" }}
+              />
+              <button
+                type="submit"
+                style={{
+                  background: "#7C3AED",
+                  color: "#FFFFFF",
+                  border: "none",
+                  borderRadius: "8px",
+                  padding: "0.5rem 0.75rem",
+                  fontSize: "0.78rem",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.25rem"
+                }}
+              >
+                <Plus size={14} /> Add
+              </button>
+            </form>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem", maxHeight: "155px", overflowY: "auto" }}>
+              {coupons.map((c) => (
+                <div
+                  key={c.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.5rem",
+                    padding: "0.5rem 0.7rem",
+                    borderRadius: "10px",
+                    background: c.active ? "#F8FAFC" : "#F1F5F9",
+                    border: "1px solid #E2E8F0",
+                    fontSize: "0.8rem"
+                  }}
+                >
+                  <div>
+                    <strong style={{ color: "#0F172A", fontFamily: "monospace", fontSize: "0.85rem" }}>{c.code}</strong>
+                    <span style={{ color: "#64748B", marginLeft: "0.5rem", fontSize: "0.75rem" }}>
+                      {c.discount_type === "percent" ? `${c.discount_value}% off` : `CI$${c.discount_value} off`}
+                      {c.min_order > 0 ? ` (Min CI$${c.min_order})` : ""}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                    <button
+                      type="button"
+                      onClick={() => toggleCoupon(c.id)}
+                      style={{
+                        border: "none",
+                        borderRadius: "6px",
+                        padding: "0.25rem 0.55rem",
+                        fontSize: "0.72rem",
+                        fontWeight: 800,
+                        cursor: "pointer",
+                        background: c.active ? "#DCFCE7" : "#E2E8F0",
+                        color: c.active ? "#15803D" : "#475569"
+                      }}
+                    >
+                      {c.active ? "Active" : "Paused"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteCoupon(c.id)}
+                      aria-label={`Delete ${c.code}`}
+                      style={{ border: "none", background: "transparent", color: "#EF4444", cursor: "pointer", padding: "0.2rem" }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* 4. REAL-TIME AUDIT STREAM */}
         <div style={{ background: "#FFFFFF", borderRadius: "20px", border: "1.5px solid #E2E8F0", padding: "1.75rem", boxShadow: "0 2px 10px rgba(0,0,0,0.04)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.5rem" }}>
@@ -512,15 +757,15 @@ export default function AdminDashboard({ setActiveTab }) {
                     <td style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#0F172A" }}>{o.id}</td>
                     <td style={{ padding: "0.85rem 1rem" }}>
                       <span style={{
-                        background: o.type === "PICKUP" ? "#F0FDFA" : "#FFFBEB",
-                        color: o.type === "PICKUP" ? "#0D9488" : "#B45309",
-                        border: `1px solid ${o.type === "PICKUP" ? "#CCFBF1" : "#FEF3C7"}`,
+                        background: "#F0FDFA",
+                        color: "#0D9488",
+                        border: "1px solid #CCFBF1",
                         fontSize: "0.72rem",
                         fontWeight: 800,
                         padding: "0.2rem 0.55rem",
                         borderRadius: "6px"
                       }}>
-                        {o.type === "PICKUP" ? "Store Pickup" : "Courier COD"}
+                        Direct WhatsApp
                       </span>
                     </td>
                     <td style={{ padding: "0.85rem 1rem", color: "#334155", fontWeight: 600 }}>{o.vendor_name}</td>

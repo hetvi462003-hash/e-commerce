@@ -452,7 +452,7 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
               )}
             </div>
 
-            {/* Right Column: Order Summary (Sticky card matching EE345) */}
+            {/* Right Column: Order Summary */}
             <div style={{ position: "sticky", top: "100px" }}>
               <div style={{
                 background: "#FFFFFF",
@@ -461,54 +461,9 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
                 padding: "1.5rem",
                 boxShadow: "0 1px 4px rgba(0,0,0,0.04)"
               }}>
-                
-                {/* Free Delivery Banner (EE345 style) */}
-                <div style={{
-                  background: "#F0FDF4",
-                  border: "1px solid #BBF7D0",
-                  borderRadius: "12px",
-                  padding: "0.85rem 1rem",
-                  marginBottom: "1.25rem"
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                    <Truck size={17} color="#16A34A" />
-                    <span style={{
-                      fontSize: "0.82rem",
-                      fontWeight: 700,
-                      color: "#166534"
-                    }}>
-                      {qualifiesForFreeDelivery
-                        ? "Your order qualifies for free delivery"
-                        : `Add CI$${(freeDeliveryThreshold - subtotal).toFixed(2)} more for free delivery`}
-                    </span>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div style={{
-                    width: "100%",
-                    height: "6px",
-                    background: "#DCFCE7",
-                    borderRadius: "999px",
-                    overflow: "hidden"
-                  }}>
-                    <div style={{
-                      width: `${progressPercent}%`,
-                      height: "100%",
-                      background: "#16A34A",
-                      borderRadius: "999px",
-                      transition: "width 0.3s ease"
-                    }} />
-                  </div>
-
-                  <div style={{
-                    fontSize: "0.72rem",
-                    color: "#4B5563",
-                    marginTop: "0.45rem",
-                    lineHeight: 1.35
-                  }}>
-                    Free delivery on orders of CI$50.00 or more. Pickup is always free.
-                  </div>
-                </div>
+                <h2 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#111827", marginBottom: "1.15rem" }}>
+                  Order Summary
+                </h2>
 
                 {/* Subtotal */}
                 <div style={{
@@ -542,7 +497,7 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
                   </span>
                 </div>
 
-                {/* Primary Button: CHECKOUT & PAY ONLINE (EE345 style) */}
+                {/* Primary Button: PROCEED TO CHECKOUT */}
                 <button
                   type="button"
                   onClick={() => setActiveTab("checkout")}
@@ -564,14 +519,8 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
                     gap: "0.5rem",
                     transition: "all 0.2s ease"
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#A7F3D0";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "#D1FAE5";
-                  }}
                 >
-                  CHECKOUT & PAY ONLINE
+                  PROCEED TO CHECKOUT
                 </button>
 
                 {/* Secondary Button: Continue Shopping */}
@@ -591,17 +540,10 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
                     marginTop: "0.65rem",
                     transition: "all 0.15s ease"
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#F9FAFB";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "#FFFFFF";
-                  }}
                 >
                   Continue Shopping
                 </button>
 
-                {/* Pickup / Delivery Note */}
                 <p style={{
                   fontSize: "0.76rem",
                   color: "#6B7280",
@@ -610,7 +552,7 @@ export default function CartPage({ setActiveTab, setSelectedProduct }) {
                   marginTop: "0.85rem",
                   marginBottom: 0
                 }}>
-                  Choose pickup or delivery at checkout and pay securely online.
+                  Complete your order request directly with the merchant.
                 </p>
 
                 {/* Need help with your cart? Box (EE345 style) */}

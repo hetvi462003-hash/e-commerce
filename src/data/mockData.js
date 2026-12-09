@@ -12,15 +12,78 @@ export const CAYMAN_DISTRICTS = [
 ];
 
 export const CATEGORIES = [
-  { id: "cat-1", name: "Artisanal Crafts", icon: "Palette", count: 24, image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-2", name: "Beach & Watersports", icon: "Waves", count: 18, image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-3", name: "Gourmet Food & Rum", icon: "Utensils", count: 32, image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-4", name: "Duty-Free Luxury", icon: "Watch", count: 15, image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-5", name: "Island Apparel", icon: "Shirt", count: 29, image: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-6", name: "Cayman Souvenirs", icon: "Gift", count: 41, image: "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-7", name: "Electronics & Tech", icon: "Smartphone", count: 28, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-8", name: "Home Essentials", icon: "Home", count: 35, image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80" },
-  { id: "cat-9", name: "Beauty & Personal Care", icon: "Sparkles", count: 20, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80" }
+  {
+    id: "cat-1",
+    name: "Artisanal Crafts",
+    icon: "Palette",
+    count: 24,
+    image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Caymanite Jewelry", "Thatch Palm Weaving", "Wood & Shell Art", "Local Paintings"]
+  },
+  {
+    id: "cat-2",
+    name: "Beach & Watersports",
+    icon: "Waves",
+    count: 18,
+    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Snorkel & Dive Gear", "Reef-Safe Sunscreen", "Paddleboards & Fins", "Beach Accessories"]
+  },
+  {
+    id: "cat-3",
+    name: "Gourmet Food & Rum",
+    icon: "Utensils",
+    count: 32,
+    image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Tortuga Rum Cakes", "Scotch Bonnet Sauces", "Island Coffee & Tea", "Caribbean Spices"]
+  },
+  {
+    id: "cat-4",
+    name: "Duty-Free Luxury",
+    icon: "Watch",
+    count: 15,
+    image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Blue Larimar Jewelry", "Swiss Timepieces", "Designer Sunglasses", "Fine Perfumes"]
+  },
+  {
+    id: "cat-5",
+    name: "Island Apparel",
+    icon: "Shirt",
+    count: 29,
+    image: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Linen Resort Wear", "Swimwear & Rashguards", "Sun Hats & Sandals", "Kids Beachwear"]
+  },
+  {
+    id: "cat-6",
+    name: "Cayman Souvenirs",
+    icon: "Gift",
+    count: 41,
+    image: "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Coconut Wax Candles", "Keychains & Magnets", "Postcards & Books", "Gift Hampers"]
+  },
+  {
+    id: "cat-7",
+    name: "Electronics & Tech",
+    icon: "Smartphone",
+    count: 28,
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Power Banks & Chargers", "Waterproof Audio", "Phone Cases & Mounts", "Travel Adapters"]
+  },
+  {
+    id: "cat-8",
+    name: "Home Essentials",
+    icon: "Home",
+    count: 35,
+    image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Aroma Diffusers", "Coastal Decor", "Kitchen & Barware", "Bedding & Towels"]
+  },
+  {
+    id: "cat-9",
+    name: "Beauty & Personal Care",
+    icon: "Sparkles",
+    count: 20,
+    image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+    subcategories: ["Sea Mineral Skincare", "Aloe After-Sun Care", "Organic Hair Oils", "Bath & Body Scrubs"]
+  }
 ];
 
 export const INITIAL_VENDORS = [
@@ -721,5 +784,49 @@ export const INITIAL_REVIEWS = [
     is_flagged: true,
     flag_reason: "Competitor spam / abusive review: This buyer never placed this order or visited our store.",
     status: "published"
+  }
+];
+
+export const INITIAL_COUPONS = [
+  {
+    id: "cpn-1",
+    code: "CAYMAN10",
+    discount_type: "percent",
+    discount_value: 10,
+    min_order: 20,
+    vendor_id: "all",
+    vendor_name: "All Stores (Platform-Wide)",
+    active: true,
+    description: "10% off marketplace orders over CI$20",
+    created_at: "2026-10-15T10:00:00Z"
+  },
+  {
+    id: "cpn-2",
+    code: "ISLAND5",
+    discount_type: "fixed",
+    discount_value: 5,
+    min_order: 25,
+    vendor_id: "all",
+    vendor_name: "All Stores (Platform-Wide)",
+    active: true,
+    description: "CI$5.00 instant discount on orders over CI$25",
+    created_at: "2026-10-20T12:00:00Z"
+  }
+];
+
+export const INITIAL_COMPLAINTS = [
+  {
+    id: "CMP-1001",
+    vendor_id: "v-105",
+    vendor_name: "Bodden Town Coral Crafts",
+    product_id: "p-8",
+    product_title: "Hand-Poured Coconut Wax Candle - Seven Mile Breeze",
+    order_id: "",
+    reporter_name: "Rachel Green",
+    reporter_contact: "+1 (345) 922-4410",
+    reason: "Price Mismatch in Store",
+    details: "Listed as CI$16.00 on website, store counter requested CI$20.00 during pickup.",
+    status: "pending",
+    created_at: "2026-11-10T15:30:00Z"
   }
 ];

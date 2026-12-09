@@ -87,7 +87,12 @@ body {
 }
 
 /* Luxury Typography */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   font-weight: 800;
   color: var(--text-primary);
@@ -108,7 +113,9 @@ button {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-family: var(--font-body);
   font-size: 0.95rem;
   border: 1.5px solid var(--border-light);
@@ -121,7 +128,8 @@ input, select, textarea {
   width: 100%;
 }
 
-input[type="radio"], input[type="checkbox"] {
+input[type="radio"],
+input[type="checkbox"] {
   width: auto !important;
   padding: 0 !important;
   border: none !important;
@@ -129,7 +137,9 @@ input[type="radio"], input[type="checkbox"] {
   cursor: pointer;
 }
 
-input:focus, select:focus, textarea:focus {
+input:focus,
+select:focus,
+textarea:focus {
   border-color: var(--cayman-teal-dark);
   box-shadow: 0 0 0 4px rgba(0, 229, 201, 0.15);
   background-color: #FFFFFF;
@@ -140,13 +150,16 @@ input:focus, select:focus, textarea:focus {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #F1F5F9;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #CBD5E1;
   border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--cayman-teal-dark);
 }
@@ -359,9 +372,17 @@ input:focus, select:focus, textarea:focus {
 }
 
 @keyframes pulseDot {
-  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
 }
 
 /* Text Gradients */
@@ -531,6 +552,7 @@ input:focus, select:focus, textarea:focus {
     opacity: 0;
     transform: translateY(28px) scale(0.98);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -542,22 +564,54 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Stagger Delays for Grid Items */
-.stagger-1 { animation-delay: 0.06s; }
-.stagger-2 { animation-delay: 0.12s; }
-.stagger-3 { animation-delay: 0.18s; }
-.stagger-4 { animation-delay: 0.24s; }
-.stagger-5 { animation-delay: 0.30s; }
-.stagger-6 { animation-delay: 0.36s; }
-.stagger-7 { animation-delay: 0.42s; }
-.stagger-8 { animation-delay: 0.48s; }
-.stagger-9 { animation-delay: 0.54s; }
-.stagger-10 { animation-delay: 0.60s; }
+.stagger-1 {
+  animation-delay: 0.06s;
+}
+
+.stagger-2 {
+  animation-delay: 0.12s;
+}
+
+.stagger-3 {
+  animation-delay: 0.18s;
+}
+
+.stagger-4 {
+  animation-delay: 0.24s;
+}
+
+.stagger-5 {
+  animation-delay: 0.30s;
+}
+
+.stagger-6 {
+  animation-delay: 0.36s;
+}
+
+.stagger-7 {
+  animation-delay: 0.42s;
+}
+
+.stagger-8 {
+  animation-delay: 0.48s;
+}
+
+.stagger-9 {
+  animation-delay: 0.54s;
+}
+
+.stagger-10 {
+  animation-delay: 0.60s;
+}
 
 /* 2. Floating Badges & Ambient Island Elements */
 @keyframes floatGentle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(0deg);
   }
+
   50% {
     transform: translateY(-8px) rotate(0.5deg);
   }
@@ -573,9 +627,12 @@ input:focus, select:focus, textarea:focus {
 
 /* 3. Breathing Glow & Beacon Pulses */
 @keyframes pulseGlowTeal {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 15px rgba(0, 229, 201, 0.3), 0 0 35px rgba(0, 229, 201, 0.1);
   }
+
   50% {
     box-shadow: 0 0 28px rgba(0, 229, 201, 0.6), 0 0 50px rgba(0, 229, 201, 0.25);
   }
@@ -586,9 +643,12 @@ input:focus, select:focus, textarea:focus {
 }
 
 @keyframes pulseGlowGold {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
   }
+
   50% {
     box-shadow: 0 0 26px rgba(245, 158, 11, 0.6);
   }
@@ -603,9 +663,11 @@ input:focus, select:focus, textarea:focus {
   0% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
+
   100% {
     background-position: 0% 50%;
   }
@@ -617,7 +679,10 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* 5. Interactive Card Lift & Dynamic Hover Zoom */
-.luxury-product-card, .virtual-stall-card, .virtual-store-card, .category-card {
+.luxury-product-card,
+.virtual-stall-card,
+.virtual-store-card,
+.category-card {
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
   will-change: transform, box-shadow;
 }
@@ -629,7 +694,8 @@ input:focus, select:focus, textarea:focus {
   z-index: 10;
 }
 
-.virtual-stall-card:hover, .virtual-store-card:hover {
+.virtual-stall-card:hover,
+.virtual-store-card:hover {
   transform: translateY(-10px) scale(1.045);
   box-shadow: 0 30px 60px -10px rgba(0, 229, 201, 0.38), 0 14px 28px -4px rgba(10, 28, 54, 0.18);
   border-color: rgba(0, 229, 201, 0.7);
@@ -652,7 +718,8 @@ input:focus, select:focus, textarea:focus {
   transform: scale(1.15) !important;
 }
 
-.virtual-stall-card:hover img, .virtual-store-card:hover img {
+.virtual-stall-card:hover img,
+.virtual-store-card:hover img {
   transform: scale(1.12) !important;
 }
 
@@ -666,6 +733,7 @@ input:focus, select:focus, textarea:focus {
     opacity: 0;
     transform: scale(0.92) translateY(16px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -681,6 +749,7 @@ input:focus, select:focus, textarea:focus {
     transform: translateX(100%);
     opacity: 0.8;
   }
+
   100% {
     transform: translateX(0);
     opacity: 1;
@@ -806,25 +875,31 @@ button:active {
   .desktop-nav-links {
     display: none !important;
   }
+
   .mobile-nav-toggle {
     display: inline-flex !important;
   }
+
   .container {
     padding: 0 1rem !important;
   }
+
   /* Responsive typography */
   h1 {
     font-size: 2rem !important;
   }
+
   h2 {
     font-size: 1.55rem !important;
   }
+
   .editorial-title {
     font-size: 2.1rem !important;
   }
 }
 
 @media (max-width: 900px) {
+
   .responsive-cart-grid,
   .responsive-checkout-grid {
     grid-template-columns: 1fr !important;
@@ -863,9 +938,11 @@ button:active {
   .desktop-nav-links {
     display: flex !important;
   }
+
   .mobile-nav-toggle {
     display: none !important;
   }
+
   .mobile-nav-drawer {
     display: none !important;
   }
@@ -875,9 +952,11 @@ button:active {
   .container {
     padding: 0 0.85rem !important;
   }
+
   .role-banner-hide-mobile {
     display: none !important;
   }
+
   .fulfillment-toggle-grid {
     grid-template-columns: 1fr !important;
   }
@@ -978,8 +1057,18 @@ html.dark [style*="background: #F1F5F9"][style*="color: #475569"] {
 
 /* Pulsing Voice animation */
 @keyframes voicePulse {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-  70% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-}
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
 
+  70% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}

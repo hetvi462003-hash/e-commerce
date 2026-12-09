@@ -46,19 +46,22 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
     reviews = [],
     products = [],
     categories = [],
-    customerPhoneSession,
+    inquiries = [],
+    complaints = [],
+    showSpecialOffers,
+    openAuthModal,
     isCustomerLoggedIn,
     customerDisplayName,
-    themeMode,
-    setThemeMode,
-    isDarkMode,
     showToast
   } = useMarketplace();
+  const isDarkMode = false;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAccountDrawerOpen, setIsAccountDrawerOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
+  const [hoveredMegaCatId, setHoveredMegaCatId] = useState("cat-1");
 
   // 🎙️ Voice Search recognition handler
   const handleVoiceSearch = () => {
@@ -120,6 +123,8 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
 
   const totalCartCount = cart.reduce((acc, item) => acc + item.qty, 0);
   const flaggedCount = reviews.filter((r) => r.is_flagged).length;
+  const pendingComplaintsCount = complaints.filter((c) => c.status === "pending").length;
+  const vendorOpenInquiries = inquiries.filter((inq) => inq.vendor_id === activeVendor?.id && inq.status === "open").length;
 
   // Vendor pending orders badge count
   const vendorPendingOrders = orders.filter(
@@ -127,77 +132,24 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
   ).length;
   const isCustomer = userRole === "customer";
 
+  const activeMegaCategory = categories.find((c) => c.id === hoveredMegaCatId) || categories[0];
+
   return (
     <header style={{
-      background: isDarkMode ? "#0F172A" : "#FFFFFF",
-      borderBottom: isDarkMode ? "1px solid #1E293B" : "1px solid #E5E7EB",
+      background: "#FFFFFF",
+      borderBottom: "1px solid #E5E7EB",
       position: "sticky",
       top: 0,
       zIndex: 100,
-      boxShadow: isDarkMode ? "0 4px 20px rgba(0, 0, 0, 0.4)" : "0 2px 10px rgba(0, 0, 0, 0.05)",
-      transition: "background 0.2s ease, border-color 0.2s ease"
+      boxShadow: "0 2px 10px rgba(0, 0, 0, 0.05)"
     }}>
-      {/* Top Island Trust & Delivery Bar */}
-      {isCustomer && (
-        <div style={{
-          background: isDarkMode ? "#0B1322" : "#F8FAFC",
-          borderBottom: isDarkMode ? "1px solid #1E293B" : "1px solid #E2E8F0",
-          padding: "0.35rem 1rem",
-          textAlign: "center",
-          fontSize: "0.76rem",
-          fontWeight: 700,
-          color: isDarkMode ? "#94A3B8" : "#475569",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1.25rem",
-          flexWrap: "wrap",
-          transition: "background 0.2s ease"
-        }}>
-          <span>🌴 <strong style={{ color: "#00A896" }}>Grand Cayman</strong> Online Shopping</span>
-          <span style={{ opacity: 0.4 }}>•</span>
-          <span>⚡ <strong style={{ color: "#16A34A" }}>Fast Local Delivery</strong> across Cayman</span>
-          <span style={{ opacity: 0.4 }}>•</span>
-          <span>🛡️ <strong style={{ color: isDarkMode ? "#F8FAFC" : "#0F172A" }}>100% Quality Items</strong></span>
-          <span style={{ opacity: 0.4 }}>•</span>
-          <span>💎 <strong style={{ color: "#00A896" }}>0% Island Sales Tax</strong></span>
-        </div>
-      )}
-
-      {/* Customer Header Row (EE345 style) */}
+      {/* Customer Header Row: Logo Left -> Search Center -> Sell With Us, Support, Account, Wishlist, Cart, Burger Menu Right */}
       {isCustomer && (
         <div className="container" style={{ padding: "0.75rem 1rem" }}>
           <div className="navbar-customer-header">
             
-            {/* 3-Line Hamburger Menu & Brand Logo (EE345 style) */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexShrink: 0 }}>
-              {/* 3 Lines Hamburger Menu Button */}
-              <button
-                id="header-hamburger-trigger"
-                onClick={() => setIsAccountDrawerOpen(true)}
-                style={{
-                  background: isAccountDrawerOpen ? (isDarkMode ? "#1E293B" : "#F1F5F9") : "transparent",
-                  border: "none",
-                  color: isDarkMode ? "#F8FAFC" : "#0F172A",
-                  cursor: "pointer",
-                  padding: "0.45rem",
-                  borderRadius: "8px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  transition: "background 0.15s ease, color 0.15s ease"
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = isDarkMode ? "#1E293B" : "#F1F5F9")}
-                onMouseLeave={(e) => {
-                  if (!isAccountDrawerOpen) e.currentTarget.style.background = "transparent";
-                }}
-                title="Toggle Navigation Menu"
-                aria-label="Toggle Navigation Menu"
-              >
-                <Menu size={24} strokeWidth={2.2} />
-              </button>
-
-              {/* Brand Logo */}
+            {/* Brand Logo FIRST on Left */}
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
               <div
                 onClick={() => setActiveTab("home")}
                 style={{ display: "flex", alignItems: "center", gap: "0.6rem", cursor: "pointer" }}
@@ -218,17 +170,17 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 <div>
                   <div className="navbar-brand-logo-text" style={{
                     fontFamily: "var(--font-heading)",
-                    fontSize: "1.35rem",
+                    fontSize: "1.3rem",
                     fontWeight: 900,
-                    color: isCustomer ? (isDarkMode ? "#F8FAFC" : "#0F172A") : "#FFFFFF",
+                    color: "#0F172A",
                     lineHeight: 1,
                     letterSpacing: "-0.03em"
                   }}>
                     CAYMAN<span style={{ color: "#00A896" }}> MARKETPLACE</span>
                   </div>
                   <div className="navbar-brand-subtext" style={{
-                    fontSize: "0.65rem",
-                    color: isCustomer ? (isDarkMode ? "#94A3B8" : "#64748B") : "#94A3B8",
+                    fontSize: "0.64rem",
+                    color: "#64748B",
                     fontWeight: 800,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase"
@@ -368,129 +320,56 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
               )}
             </div>
 
-            {/* Customer Navigation Icons (EE345 style: Support, Account, Wishlist, Cart) */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexShrink: 0 }}>
+            {/* Customer Navigation Icons: Sell With Us, Support, Account, Wishlist, Cart, Burger Menu (Last) */}
+            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexShrink: 0 }}>
               
-              {/* Support WhatsApp Pill */}
-              <a
-                href="https://wa.me/13459492299?text=Hello%20Cayman%20Marketplace%2C%20I%20need%20some%20assistance."
-                target="_blank"
-                rel="noopener noreferrer"
+              {/* Highlighted Sell With Us CTA (Like Amazon / Reference Site) */}
+              <button
+                type="button"
+                onClick={() => openAuthModal && openAuthModal("vendor")}
+                style={{
+                  background: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
+                  color: "#FFFFFF",
+                  padding: "0.45rem 0.9rem",
+                  borderRadius: "999px",
+                  fontSize: "0.8rem",
+                  fontWeight: 800,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem",
+                  border: "none",
+                  cursor: "pointer",
+                  boxShadow: "0 3px 10px rgba(249, 115, 22, 0.28)"
+                }}
+              >
+                <Store size={14} />
+                <span>Sell With Us</span>
+              </button>
+
+              {/* Simple Support Button (WhatsApp wording removed) */}
+              <button
+                type="button"
+                onClick={() => setActiveTab("contact")}
                 className="hide-on-mobile"
                 style={{
                   background: "#0F172A",
                   color: "#FFFFFF",
-                  padding: "0.45rem 0.95rem",
+                  padding: "0.45rem 0.85rem",
                   borderRadius: "999px",
-                  fontSize: "0.82rem",
+                  fontSize: "0.8rem",
                   fontWeight: 700,
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "0.35rem",
-                  textDecoration: "none"
+                  border: "none",
+                  cursor: "pointer"
                 }}
               >
-                <MessageCircle size={15} color="#25D366" />
+                <HelpCircle size={14} color="#00E5C9" />
                 <span>Support</span>
-              </a>
+              </button>
 
-              {/* Theme Toggle Pill (Light / Dark / System) */}
-              <div
-                className="hide-on-mobile"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  background: isDarkMode ? "#1E293B" : "#F1F5F9",
-                  borderRadius: "999px",
-                  padding: "0.2rem 0.3rem",
-                  border: isDarkMode ? "1px solid #334155" : "1px solid #E2E8F0",
-                  gap: "0.2rem",
-                  transition: "all 0.2s ease"
-                }}
-              >
-                {/* Sun (Light Mode) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemeMode("light");
-                    if (showToast) showToast("☀️ Light mode activated");
-                  }}
-                  style={{
-                    background: themeMode === "light" ? "#D1FAE5" : "transparent",
-                    borderRadius: "50%",
-                    width: "24px",
-                    height: "24px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: themeMode === "light" ? "#065F46" : (isDarkMode ? "#94A3B8" : "#64748B"),
-                    border: "none",
-                    cursor: "pointer",
-                    padding: 0,
-                    transition: "all 0.15s ease"
-                  }}
-                  title="Light mode"
-                  aria-label="Light mode"
-                >
-                  <Sun size={13} strokeWidth={2.2} />
-                </button>
-
-                {/* Moon (Dark Mode) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemeMode("dark");
-                    if (showToast) showToast("🌙 Dark mode activated");
-                  }}
-                  style={{
-                    background: themeMode === "dark" ? (isDarkMode ? "#0F766E" : "#0F172A") : "transparent",
-                    borderRadius: "50%",
-                    width: "24px",
-                    height: "24px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: themeMode === "dark" ? "#FFFFFF" : (isDarkMode ? "#94A3B8" : "#64748B"),
-                    border: "none",
-                    cursor: "pointer",
-                    padding: 0,
-                    transition: "all 0.15s ease"
-                  }}
-                  title="Dark mode"
-                  aria-label="Dark mode"
-                >
-                  <Moon size={13} strokeWidth={2.2} />
-                </button>
-
-                {/* Monitor (System Mode) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemeMode("system");
-                    if (showToast) showToast("💻 System theme synchronized");
-                  }}
-                  style={{
-                    background: themeMode === "system" ? (isDarkMode ? "#334155" : "#E2E8F0") : "transparent",
-                    borderRadius: "50%",
-                    width: "24px",
-                    height: "24px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: themeMode === "system" ? (isDarkMode ? "#38BDF8" : "#0F172A") : (isDarkMode ? "#94A3B8" : "#64748B"),
-                    border: "none",
-                    cursor: "pointer",
-                    padding: 0,
-                    transition: "all 0.15s ease"
-                  }}
-                  title="System mode (Auto-detect)"
-                  aria-label="System mode"
-                >
-                  <Monitor size={13} strokeWidth={2.2} />
-                </button>
-              </div>
-
-              {/* EE345 Account Pill Toggle */}
+              {/* Account Pill Toggle */}
               <div
                 id="account-drawer-toggle"
                 onClick={() => setIsAccountDrawerOpen(true)}
@@ -498,82 +377,67 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
-                  gap: "0.55rem",
-                  padding: "0.35rem 0.85rem",
+                  gap: "0.45rem",
+                  padding: "0.32rem 0.75rem",
                   borderRadius: "999px",
-                  border: isDarkMode ? "1.5px solid #334155" : "1.5px solid #CBD5E1",
-                  background: isAccountDrawerOpen ? (isDarkMode ? "#334155" : "#F1F5F9") : (isDarkMode ? "#1E293B" : "#FFFFFF"),
+                  border: "1.5px solid #CBD5E1",
+                  background: isAccountDrawerOpen ? "#F1F5F9" : "#FFFFFF",
                   transition: "all 0.15s ease",
                   userSelect: "none"
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = isDarkMode ? "#334155" : "#F8FAFC")}
-                onMouseLeave={(e) => {
-                  if (!isAccountDrawerOpen) e.currentTarget.style.background = isDarkMode ? "#1E293B" : "#FFFFFF";
-                }}
-                title="Hello, Sign in / Account Shortcuts"
+                title="Account & Sign In"
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: isDarkMode ? "#F8FAFC" : "#0F172A",
-                    flexShrink: 0
-                  }}
-                >
-                  <User size={19} strokeWidth={2} />
-                </div>
+                <User size={18} strokeWidth={2} color="#0F172A" />
                 <div className="hide-on-mobile" style={{ textAlign: "left", lineHeight: 1.15 }}>
-                  <div style={{ fontSize: "0.68rem", color: isDarkMode ? "#94A3B8" : "#64748B", fontWeight: 500 }}>
-                    {isCustomerLoggedIn ? `Hello, ${customerDisplayName}` : "Hello, sign in"}
+                  <div style={{ fontSize: "0.66rem", color: "#64748B", fontWeight: 500 }}>
+                    {isCustomerLoggedIn ? `Hi, ${customerDisplayName}` : "Hello, sign in"}
                   </div>
-                  <div style={{ fontSize: "0.82rem", fontWeight: 800, color: isDarkMode ? "#F8FAFC" : "#0F172A" }}>
+                  <div style={{ fontSize: "0.8rem", fontWeight: 800, color: "#0F172A" }}>
                     Account
                   </div>
                 </div>
               </div>
 
-              {/* Wishlist Icon (EE345 style) */}
+              {/* Wishlist Icon */}
               <button
                 onClick={() => setActiveTab("categories")}
+                className="hide-on-mobile"
                 style={{
                   background: "none",
                   border: "none",
-                  color: isDarkMode ? "#F8FAFC" : "#0F172A",
+                  color: "#0F172A",
                   cursor: "pointer",
-                  padding: "0.45rem",
+                  padding: "0.4rem",
                   borderRadius: "8px",
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  transition: "transform 0.15s ease, color 0.15s ease"
+                  justifyContent: "center"
                 }}
-                title="Wishlist"
+                title="Saved & Wishlist"
                 aria-label="Wishlist"
               >
-                <Heart size={22} strokeWidth={1.8} color={isDarkMode ? "#F8FAFC" : "#0F172A"} />
+                <Heart size={20} strokeWidth={1.9} color="#0F172A" />
               </button>
 
-              {/* Cart Icon with Red Counter Badge (EE345 style) */}
+              {/* Cart Icon with Counter Badge */}
               <button
                 onClick={() => setActiveTab("cart")}
                 style={{
                   background: "none",
                   border: "none",
-                  color: isDarkMode ? "#F8FAFC" : "#0F172A",
+                  color: "#0F172A",
                   cursor: "pointer",
-                  padding: "0.45rem",
+                  padding: "0.4rem",
                   borderRadius: "8px",
                   position: "relative",
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  transition: "transform 0.15s ease, color 0.15s ease"
+                  justifyContent: "center"
                 }}
                 title="Shopping Cart"
                 aria-label="Shopping Cart"
               >
-                <ShoppingCart size={22} strokeWidth={1.8} color={isDarkMode ? "#F8FAFC" : "#0F172A"} />
+                <ShoppingCart size={21} strokeWidth={1.9} color="#0F172A" />
                 {totalCartCount > 0 && (
                   <span
                     style={{
@@ -582,7 +446,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                       right: "-2px",
                       background: "#EF4444",
                       color: "#FFFFFF",
-                      fontSize: "0.68rem",
+                      fontSize: "0.66rem",
                       fontWeight: 800,
                       minWidth: "18px",
                       height: "18px",
@@ -599,130 +463,295 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   </span>
                 )}
               </button>
+
+              {/* 3-Line Burger Menu FAR RIGHT (LAST) */}
+              <button
+                id="header-hamburger-trigger"
+                onClick={() => setIsAccountDrawerOpen(true)}
+                style={{
+                  background: isAccountDrawerOpen ? "#F1F5F9" : "transparent",
+                  border: "1px solid #E2E8F0",
+                  color: "#0F172A",
+                  cursor: "pointer",
+                  padding: "0.42rem",
+                  borderRadius: "10px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center"
+                }}
+                title="Open Menu"
+                aria-label="Toggle Navigation Menu"
+              >
+                <Menu size={22} strokeWidth={2.2} />
+              </button>
               </div>
             </div>
           </div>
         )}
 
-      {/* Clean Category & Shopping Sub-Bar */}
+      {/* Clean Category Mega-Menu & Navigation Sub-Bar ("All Products" removed) */}
       {isCustomer && (
-        <div style={{
-          background: isDarkMode ? "#0F172A" : "#FFFFFF",
-          borderTop: isDarkMode ? "1px solid #1E293B" : "1px solid #F1F5F9",
-          borderBottom: isDarkMode ? "1px solid #1E293B" : "1px solid #E5E7EB",
-          overflowX: "auto",
-          whiteSpace: "nowrap",
-          transition: "background 0.2s ease, border-color 0.2s ease"
-        }}>
+        <div
+          style={{
+            background: "#FFFFFF",
+            borderTop: "1px solid #F1F5F9",
+            borderBottom: "1px solid #E5E7EB",
+            position: "relative"
+          }}
+          onMouseLeave={() => setIsMegaMenuOpen(false)}
+        >
           <div
             className="container"
             style={{
               padding: "0.45rem 1.25rem",
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              minWidth: "max-content",
-              gap: "0.5rem"
+              justifyContent: "space-between",
+              gap: "0.65rem",
+              overflowX: "auto",
+              whiteSpace: "nowrap"
             }}
           >
-            <button
-              onClick={() => setActiveTab("home")}
-              style={{
-                background: activeTab === "home" ? (isDarkMode ? "#00A896" : "#0F172A") : "transparent",
-                color: activeTab === "home" ? "#FFFFFF" : (isDarkMode ? "#94A3B8" : "#334155"),
-                padding: "0.35rem 0.85rem",
-                borderRadius: "999px",
-                fontSize: "0.82rem",
-                fontWeight: 700,
-                border: "none",
-                cursor: "pointer",
-                transition: "all 0.15s ease"
-              }}
-            >
-              Home
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              {/* All Categories Mega-Menu Trigger */}
+              <button
+                type="button"
+                onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)}
+                onMouseEnter={() => setIsMegaMenuOpen(true)}
+                style={{
+                  background: isMegaMenuOpen ? "#0F172A" : "#F8FAFC",
+                  color: isMegaMenuOpen ? "#FFFFFF" : "#0F172A",
+                  padding: "0.38rem 0.9rem",
+                  borderRadius: "999px",
+                  fontSize: "0.82rem",
+                  fontWeight: 800,
+                  border: "1px solid #CBD5E1",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem"
+                }}
+              >
+                <Grid size={14} color={isMegaMenuOpen ? "#00E5C9" : "#F97316"} />
+                <span>All Categories</span>
+                <ChevronDown size={14} />
+              </button>
 
-            <button
-              onClick={() => {
-                if (setSelectedCategory) setSelectedCategory("all");
-                setActiveTab("categories");
-              }}
-              style={{
-                background: activeTab === "categories" && selectedCategory === "all" ? (isDarkMode ? "#00A896" : "#0F172A") : "transparent",
-                color: activeTab === "categories" && selectedCategory === "all" ? "#FFFFFF" : (isDarkMode ? "#94A3B8" : "#334155"),
-                padding: "0.35rem 0.85rem",
-                borderRadius: "999px",
-                fontSize: "0.82rem",
-                fontWeight: 700,
-                border: "none",
-                cursor: "pointer",
-                transition: "all 0.15s ease"
-              }}
-            >
-              All Products
-            </button>
+              <button
+                onClick={() => {
+                  setIsMegaMenuOpen(false);
+                  setActiveTab("home");
+                }}
+                style={{
+                  background: activeTab === "home" ? "#0F172A" : "transparent",
+                  color: activeTab === "home" ? "#FFFFFF" : "#334155",
+                  padding: "0.35rem 0.85rem",
+                  borderRadius: "999px",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  border: "none",
+                  cursor: "pointer"
+                }}
+              >
+                Home
+              </button>
 
-            <span style={{ color: isDarkMode ? "#334155" : "#CBD5E1", margin: "0 0.25rem" }}>•</span>
+              <button
+                onClick={() => {
+                  setIsMegaMenuOpen(false);
+                  setActiveTab("stores");
+                }}
+                style={{
+                  background: activeTab === "stores" ? "#0F172A" : "transparent",
+                  color: activeTab === "stores" ? "#FFFFFF" : "#334155",
+                  padding: "0.35rem 0.85rem",
+                  borderRadius: "999px",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  border: "none",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.3rem"
+                }}
+              >
+                <Store size={14} />
+                <span>Browse Stores</span>
+              </button>
 
-            {categories.map((cat) => {
-              const isCatActive = activeTab === "categories" && selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    if (setSelectedCategory) setSelectedCategory(cat.id);
-                    setActiveTab("categories");
-                  }}
-                  style={{
-                    background: isCatActive ? (isDarkMode ? "#00A896" : "#0F172A") : "transparent",
-                    color: isCatActive ? "#FFFFFF" : (isDarkMode ? "#94A3B8" : "#475569"),
-                    padding: "0.35rem 0.85rem",
-                    fontSize: "0.82rem",
-                    fontWeight: isCatActive ? 700 : 600,
-                    border: "none",
-                    cursor: "pointer",
-                    borderRadius: "999px",
-                    transition: "all 0.15s ease"
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isCatActive) e.currentTarget.style.color = "#00A896";
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isCatActive) e.currentTarget.style.color = isDarkMode ? "#94A3B8" : "#475569";
-                  }}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
+              <span style={{ color: "#CBD5E1", margin: "0 0.15rem" }}>•</span>
 
-            <span style={{ color: "#CBD5E1", margin: "0 0.25rem" }}>•</span>
+              {categories.slice(0, 6).map((cat) => {
+                const isCatActive = activeTab === "categories" && selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => {
+                      setIsMegaMenuOpen(false);
+                      if (setSelectedCategory) setSelectedCategory(cat.id);
+                      setActiveTab("categories");
+                    }}
+                    style={{
+                      background: isCatActive ? "#0F172A" : "transparent",
+                      color: isCatActive ? "#FFFFFF" : "#475569",
+                      padding: "0.35rem 0.8rem",
+                      fontSize: "0.8rem",
+                      fontWeight: isCatActive ? 700 : 600,
+                      border: "none",
+                      cursor: "pointer",
+                      borderRadius: "999px"
+                    }}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
-              onClick={() => {
-                setActiveTab("home");
-                setTimeout(() => {
-                  const el = document.getElementById("special-offers-section");
-                  if (el) el.scrollIntoView({ behavior: "smooth" });
-                }, 100);
-              }}
-              style={{
-                background: "#FEF2F2",
-                color: "#DC2626",
-                padding: "0.3rem 0.75rem",
-                borderRadius: "999px",
-                fontSize: "0.78rem",
-                fontWeight: 800,
-                border: "1px solid #FECACA",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.3rem"
-              }}
-            >
-              <span>🔥 Special Offers</span>
-            </button>
+            {showSpecialOffers && (
+              <button
+                onClick={() => {
+                  setIsMegaMenuOpen(false);
+                  setActiveTab("home");
+                  setTimeout(() => {
+                    const el = document.getElementById("special-offers-section");
+                    if (el) el.scrollIntoView({ behavior: "smooth" });
+                  }, 100);
+                }}
+                style={{
+                  background: "#FEF2F2",
+                  color: "#DC2626",
+                  padding: "0.32rem 0.8rem",
+                  borderRadius: "999px",
+                  fontSize: "0.78rem",
+                  fontWeight: 800,
+                  border: "1px solid #FECACA",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.3rem",
+                  flexShrink: 0
+                }}
+              >
+                <span>🔥 Flash Deals & Offers</span>
+              </button>
+            )}
           </div>
+
+          {/* 2-Level Mega-Menu Panel */}
+          {isMegaMenuOpen && (
+            <div
+              className="container"
+              style={{
+                position: "absolute",
+                top: "100%",
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: "96%",
+                maxWidth: "920px",
+                background: "#FFFFFF",
+                borderRadius: "0 0 18px 18px",
+                border: "1px solid #E2E8F0",
+                boxShadow: "0 24px 48px rgba(15, 23, 42, 0.16)",
+                zIndex: 999,
+                display: "grid",
+                gridTemplateColumns: "260px 1fr",
+                overflow: "hidden"
+              }}
+            >
+              {/* Left: Main Categories */}
+              <div style={{ background: "#F8FAFC", borderRight: "1px solid #E2E8F0", padding: "0.75rem", maxHeight: "420px", overflowY: "auto" }}>
+                {categories.map((cat) => {
+                  const active = cat.id === (activeMegaCategory?.id || "cat-1");
+                  return (
+                    <div
+                      key={cat.id}
+                      onMouseEnter={() => setHoveredMegaCatId(cat.id)}
+                      onClick={() => {
+                        if (setSelectedCategory) setSelectedCategory(cat.id);
+                        setActiveTab("categories");
+                        setIsMegaMenuOpen(false);
+                      }}
+                      style={{
+                        padding: "0.65rem 0.85rem",
+                        borderRadius: "10px",
+                        cursor: "pointer",
+                        fontSize: "0.84rem",
+                        fontWeight: active ? 800 : 600,
+                        color: active ? "#EA580C" : "#334155",
+                        background: active ? "#FFF7ED" : "transparent",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        marginBottom: "0.2rem"
+                      }}
+                    >
+                      <span>{cat.name}</span>
+                      <span style={{ fontSize: "0.75rem", opacity: 0.6 }}>›</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Right: Subcategories */}
+              <div style={{ padding: "1.5rem", background: "#FFFFFF" }}>
+                {activeMegaCategory && (
+                  <>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem", paddingBottom: "0.65rem", borderBottom: "1px solid #F1F5F9" }}>
+                      <h4 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: "#0F172A" }}>
+                        {activeMegaCategory.name}
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (setSelectedCategory) setSelectedCategory(activeMegaCategory.id);
+                          setActiveTab("categories");
+                          setIsMegaMenuOpen(false);
+                        }}
+                        style={{
+                          background: "#FFF7ED",
+                          color: "#EA580C",
+                          border: "1px solid #FED7AA",
+                          borderRadius: "8px",
+                          padding: "0.35rem 0.75rem",
+                          fontSize: "0.78rem",
+                          fontWeight: 700,
+                          cursor: "pointer"
+                        }}
+                      >
+                        Browse {activeMegaCategory.name} →
+                      </button>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: "0.65rem" }}>
+                      {(activeMegaCategory.subcategories || []).map((sub, idx) => (
+                        <div
+                          key={idx}
+                          onClick={() => {
+                            if (setSelectedCategory) setSelectedCategory(activeMegaCategory.id);
+                            setActiveTab("categories");
+                            setIsMegaMenuOpen(false);
+                          }}
+                          style={{
+                            padding: "0.7rem 0.85rem",
+                            borderRadius: "10px",
+                            border: "1px solid #E2E8F0",
+                            background: "#F8FAFC",
+                            fontSize: "0.82rem",
+                            fontWeight: 600,
+                            color: "#1E293B",
+                            cursor: "pointer"
+                          }}
+                        >
+                          {sub}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -859,6 +888,31 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 </button>
 
                 <button
+                  onClick={() => setActiveTab("vendor-inquiries")}
+                  style={{
+                    background: activeTab === "vendor-inquiries" ? "#F0FDFA" : "transparent",
+                    color: activeTab === "vendor-inquiries" ? "#0D9488" : "#334155",
+                    fontWeight: activeTab === "vendor-inquiries" ? 800 : 600,
+                    fontSize: "0.86rem",
+                    padding: "0.45rem 0.85rem",
+                    borderRadius: "10px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.35rem",
+                    border: activeTab === "vendor-inquiries" ? "1px solid #99F6E4" : "1px solid transparent",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease"
+                  }}
+                >
+                  <MessageSquare size={15} /> Messages
+                  {vendorOpenInquiries > 0 && (
+                    <span style={{ background: "#0284C7", color: "#FFFFFF", fontSize: "0.72rem", borderRadius: "10px", padding: "0.15rem 0.45rem", fontWeight: 900 }}>
+                      {vendorOpenInquiries}
+                    </span>
+                  )}
+                </button>
+
+                <button
                   onClick={() => setActiveTab("vendor-profile")}
                   style={{
                     background: activeTab === "vendor-profile" ? "#F0FDFA" : "transparent",
@@ -968,6 +1022,11 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                   }}
                 >
                   <Store size={14} /> Vendors
+                  {pendingComplaintsCount > 0 && (
+                    <span style={{ background: "#DC2626", color: "#FFFFFF", fontSize: "0.7rem", borderRadius: "999px", padding: "0.1rem 0.45rem", fontWeight: 900 }}>
+                      {pendingComplaintsCount}
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -1236,6 +1295,7 @@ export default function Navbar({ activeTab, setActiveTab, setIsCartOpen, setSele
                 <button onClick={() => { setActiveTab("vendor-dashboard"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "vendor-dashboard" ? "#F0FDFA" : "#FFFFFF", border: activeTab === "vendor-dashboard" ? "1.5px solid #0D9488" : "1px solid #E2E8F0", color: "#0D9488", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><LayoutDashboard size={15} /> Dashboard</button>
                 <button onClick={() => { setActiveTab("vendor-products"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "vendor-products" ? "#F0FDFA" : "#FFFFFF", border: activeTab === "vendor-products" ? "1.5px solid #0D9488" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Package size={15} /> Products</button>
                 <button onClick={() => { setActiveTab("vendor-orders"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "vendor-orders" ? "#F0FDFA" : "#FFFFFF", border: activeTab === "vendor-orders" ? "1.5px solid #0D9488" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Package size={15} /> Orders</button>
+                <button onClick={() => { setActiveTab("vendor-inquiries"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "vendor-inquiries" ? "#F0FDFA" : "#FFFFFF", border: activeTab === "vendor-inquiries" ? "1.5px solid #0D9488" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><MessageSquare size={15} /> Messages</button>
                 <button onClick={() => { setActiveTab("vendor-profile"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "vendor-profile" ? "#F0FDFA" : "#FFFFFF", border: activeTab === "vendor-profile" ? "1.5px solid #0D9488" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Settings size={15} /> Store Profile</button>
                 <button onClick={() => { setActiveTab("vendor-reviews"); setIsMobileMenuOpen(false); }} style={{ background: activeTab === "vendor-reviews" ? "#F0FDFA" : "#FFFFFF", border: activeTab === "vendor-reviews" ? "1.5px solid #0D9488" : "1px solid #E2E8F0", color: "#0F172A", padding: "0.75rem", borderRadius: "12px", fontWeight: 700, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: "0.4rem" }}><Star size={15} /> Reviews</button>
               </>

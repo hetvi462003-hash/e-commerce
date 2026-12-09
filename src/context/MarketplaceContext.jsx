@@ -6,6 +6,8 @@ import {
   INITIAL_LEDGER,
   INITIAL_ADS,
   INITIAL_REVIEWS,
+  INITIAL_COUPONS,
+  INITIAL_COMPLAINTS,
   CATEGORIES
 } from "../data/mockData";
 import api from "../services/api";
@@ -73,11 +75,17 @@ export const formatWhatsAppOrderMessage = ({
   vendorName,
   items,
   totalAmount,
+  couponCode,
+  discountAmount,
   specialNotes
 }) => {
   const itemsList = (items || [])
     .map((item) => `• ${item.qty}x ${item.title} ($${Number(item.price * item.qty).toFixed(2)} KYD)`)
     .join("\n");
+
+  const discountLine = couponCode && discountAmount > 0
+    ? `\n*Promo Code (${couponCode}):* -$${Number(discountAmount).toFixed(2)} KYD`
+    : "";
 
   return `*New Order Request - Cayman Marketplace*
 Order Ref: #${orderId}
@@ -86,14 +94,13 @@ Store: ${vendorName || "Cayman Island Marketplace"}
 *Customer Details:*
 Name: ${customerName}
 Phone: ${customerPhone}
-${customerEmail ? `Email: ${customerEmail}\n` : ""}Fulfillment: ${fulfillmentType}
-${fulfillmentType === "Island Courier Delivery" ? `Delivery Address: ${deliveryAddress || "To be provided via chat"}\n` : `Pickup Location: ${pickupLocation || "Vendor Store Counter"}\n`}
+${customerEmail ? `Email: ${customerEmail}\n` : ""}${deliveryAddress ? `Location / Address: ${deliveryAddress}\n` : `Store Location: ${pickupLocation || "Grand Cayman"}\n`}
 *Items Ordered:*
-${itemsList}
+${itemsList}${discountLine}
 
 *Total Due:* $${Number(totalAmount).toFixed(2)} KYD
 ${specialNotes ? `\n*Notes / Requests:* ${specialNotes}\n` : ""}
-Please confirm receipt and let me know the collection / delivery ETA. Thank you!`;
+Please confirm receipt and share order arrangements directly. Thank you!`;
 };
 
 const MarketplaceContext = createContext();
@@ -226,62 +233,88 @@ export const MarketplaceProvider = ({ children }) => {
     setIsAuthModalOpen(false);
   };
 
-  // 🌙 Global Theme Mode System ('light' | 'dark' | 'system')
-  const [themeMode, setThemeModeState] = useState(() => {
-    try {
-      return localStorage.getItem("cb_theme_mode") || "light";
-    } catch (e) {
-      return "light";
-    }
-  });
-
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  const setThemeMode = (mode) => {
-    setThemeModeState(mode);
-    try {
-      localStorage.setItem("cb_theme_mode", mode);
-    } catch (e) {}
-  };
+  // Always default clean white light theme (Day/Night toggle removed per client spec)
+  const themeMode = "light";
+  const isDarkMode = false;
+  const setThemeMode = () => {};
 
   useEffect(() => {
     const root = document.documentElement;
-    const mediaQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    root.classList.remove("dark");
+    root.setAttribute("data-theme", "light");
+    try {
+      localStorage.removeItem("cb_theme_mode");
+    } catch (e) {}
+  }, []);
 
-    const applyTheme = () => {
-      let darkActive = false;
-      if (themeMode === "dark") {
-        darkActive = true;
-      } else if (themeMode === "light") {
-        darkActive = false;
-      } else {
-        // system
-        darkActive = mediaQuery ? mediaQuery.matches : false;
-      }
-
-      setIsDarkMode(darkActive);
-      if (darkActive) {
-        root.classList.add("dark");
-        root.setAttribute("data-theme", "dark");
-      } else {
-        root.classList.remove("dark");
-        root.setAttribute("data-theme", "light");
-      }
-    };
-
-    applyTheme();
-
-    if (themeMode === "system" && mediaQuery) {
-      const handler = () => applyTheme();
-      if (mediaQuery.addEventListener) {
-        mediaQuery.addEventListener("change", handler);
-        return () => mediaQuery.removeEventListener("change", handler);
-      } else if (mediaQuery.addListener) {
-        mediaQuery.addListener(handler);
-        return () => mediaQuery.removeListener(handler);
-      }
+  // Admin Switch: Special Offers Section Visibility
+  const [showSpecialOffers, setShowSpecialOffersState] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cb_show_special_offers");
+      return saved === null ? true : JSON.parse(saved);
+    } catch (e) {
+      return true;
     }
-  }, [themeMode]);
+  });
+
+  const toggleSpecialOffers = () => {
+    setShowSpecialOffersState((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("cb_show_special_offers", JSON.stringify(next));
+      } catch (e) {}
+      showToast(`Special Offers section ${next ? "enabled (LIVE)" : "hidden from storefront"}.`, "info");
+      return next;
+    });
+  };
+
+  // Admin-Managed Promo / Coupon Codes
+  const [coupons, setCoupons] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cb_coupons");
+      return saved ? JSON.parse(saved) : INITIAL_COUPONS;
+    } catch (e) {
+      return INITIAL_COUPONS;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cb_coupons", JSON.stringify(coupons));
+    } catch (e) {}
+  }, [coupons]);
+
+  // In-Site Customer-to-Vendor Inquiries / Make an Offer Messages
+  const [inquiries, setInquiries] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cb_inquiries");
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cb_inquiries", JSON.stringify(inquiries));
+    } catch (e) {}
+  }, [inquiries]);
+
+  // Customer Fraud / Price Mismatch Complaints
+  const [complaints, setComplaints] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cb_complaints");
+      return saved ? JSON.parse(saved) : INITIAL_COMPLAINTS;
+    } catch (e) {
+      return INITIAL_COMPLAINTS;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cb_complaints", JSON.stringify(complaints));
+    } catch (e) {}
+  }, [complaints]);
 
   // Fetch live collections from MongoDB on mount
   useEffect(() => {
@@ -425,7 +458,13 @@ export const MarketplaceProvider = ({ children }) => {
       const vendorObj = vendors.find((v) => v.id === vId);
       const subOrderId = Object.keys(vendorGrouped).length > 1 ? `${orderId}-${idx + 1}` : orderId;
 
-      const subTotal = itemsList.reduce((acc, curr) => acc + curr.product.price * curr.qty, 0);
+      const rawSubTotal = itemsList.reduce((acc, curr) => acc + curr.product.price * curr.qty, 0);
+      const cartGrandSubtotal = cart.reduce((acc, ci) => acc + ci.product.price * ci.qty, 0) || rawSubTotal || 1;
+      const totalCartDiscount = Number(orderData.discount_amount) || 0;
+      const subDiscount = totalCartDiscount > 0
+        ? Number(((rawSubTotal / cartGrandSubtotal) * totalCartDiscount).toFixed(2))
+        : 0;
+      const subTotal = Math.max(0, Number((rawSubTotal - subDiscount).toFixed(2)));
       const commRate = 0.00; // 0% Marketplace Commission as requested
       const commissionAmount = 0.00;
 
@@ -450,6 +489,8 @@ export const MarketplaceProvider = ({ children }) => {
         vendorName: vendorObj?.store_name || "Cayman Vendor",
         items: formattedItems,
         totalAmount: subTotal,
+        couponCode: orderData.coupon_code || "",
+        discountAmount: subDiscount,
         specialNotes: orderData.special_notes
       });
 
@@ -481,14 +522,17 @@ export const MarketplaceProvider = ({ children }) => {
         vendor_name: vendorObj?.store_name || "Cayman Vendor",
         vendor_phone: vendorObj?.phone || "",
         items: formattedItems,
+        subtotal_amount: rawSubTotal,
+        discount_amount: subDiscount,
+        coupon_code: orderData.coupon_code || "",
         total_amount: subTotal,
         commission_amount: commissionAmount,
         currency: "KYD",
         status: "New", // 9 Client statuses: New, Contacted, Confirmed, Awaiting Payment, Processing, Ready for Collection, Out for Delivery, Completed, Cancelled
         payment_status: "Pending", // Pending, Partially Paid, Paid, Refunded
-        payment_method: effectiveFulfillment === "Island Courier Delivery" ? "Cash on Delivery" : "Cash on Pickup",
-        delivery_address: effectiveFulfillment === "Island Courier Delivery" ? orderData.delivery_address : null,
-        pickup_location: effectiveFulfillment.includes("Delivery") ? null : (vendorObj?.address || `${vendorObj?.district}, Grand Cayman`),
+        payment_method: orderData.payment_method || "Direct WhatsApp Arrangement",
+        delivery_address: orderData.delivery_address || null,
+        pickup_location: vendorObj?.address || `${vendorObj?.district}, Grand Cayman`,
         special_notes: orderData.special_notes || "",
         whatsapp_message: waMessage,
         whatsapp_url: waUrl,
@@ -685,6 +729,12 @@ export const MarketplaceProvider = ({ children }) => {
       review_count: 0,
       verified: false,
       whatsapp_verified: Boolean(newVendorData.whatsapp_verified),
+      email_verified: Boolean(newVendorData.email_verified),
+      registered_business_name: newVendorData.registered_business_name || newVendorData.store_name,
+      storefront_photo: newVendorData.storefront_photo || "",
+      storefront_photo_name: newVendorData.storefront_photo_name || "",
+      business_license_copy: newVendorData.business_license_copy || "",
+      business_license_name: newVendorData.business_license_name || "",
       product_limit: Number(newVendorData.product_limit) || 20,
       bio: newVendorData.bio || "Locally crafted Caribbean goods and island souvenirs.",
       specialty: newVendorData.specialty || "Artisanal Island Crafts",
@@ -1064,6 +1114,194 @@ export const MarketplaceProvider = ({ children }) => {
     }
   };
 
+  // Admin: Block / Unblock Vendor (from Fraud / Complaint Oversight)
+  const blockVendor = async (vendorId, reason = "Suspended by SuperAdmin due to customer complaint") => {
+    setVendors((prev) =>
+      prev.map((v) =>
+        v.id === vendorId || v.vendor_id === vendorId
+          ? { ...v, status: "blocked", block_reason: reason, blocked_at: new Date().toISOString() }
+          : v
+      )
+    );
+    showToast("Vendor has been BLOCKED and hidden from the public marketplace.", "warning");
+    try {
+      await api.updateVendor(vendorId, { status: "blocked", block_reason: reason });
+    } catch (e) {}
+  };
+
+  const unblockVendor = async (vendorId) => {
+    setVendors((prev) =>
+      prev.map((v) =>
+        v.id === vendorId || v.vendor_id === vendorId
+          ? { ...v, status: "active", block_reason: null }
+          : v
+      )
+    );
+    showToast("Vendor unblocked and restored to active storefront.", "success");
+    try {
+      await api.updateVendor(vendorId, { status: "active" });
+    } catch (e) {}
+  };
+
+  // Promo / Coupon Code Actions
+  const addCoupon = (couponData) => {
+    const cleanCode = (couponData.code || "").trim().toUpperCase();
+    if (!cleanCode) return null;
+    const newCpn = {
+      id: `cpn-${Date.now()}`,
+      code: cleanCode,
+      discount_type: couponData.discount_type || "percent",
+      discount_value: Number(couponData.discount_value) || 10,
+      min_order: Number(couponData.min_order) || 0,
+      vendor_id: couponData.vendor_id || "all",
+      vendor_name: couponData.vendor_name || "All Stores (Platform-Wide)",
+      active: true,
+      description: couponData.description || "",
+      created_at: new Date().toISOString()
+    };
+    setCoupons((prev) => [newCpn, ...prev]);
+    showToast(`Coupon code "${cleanCode}" created!`, "success");
+    return newCpn;
+  };
+
+  const toggleCoupon = (couponId) => {
+    setCoupons((prev) => prev.map((c) => (c.id === couponId ? { ...c, active: !c.active } : c)));
+    showToast("Coupon status updated.", "info");
+  };
+
+  const deleteCoupon = (couponId) => {
+    setCoupons((prev) => prev.filter((c) => c.id !== couponId));
+    showToast("Coupon removed.", "info");
+  };
+
+  const validateCoupon = (code, subtotal, cartItems = []) => {
+    const cleanCode = (code || "").trim().toUpperCase();
+    if (!cleanCode) return { valid: false, message: "Please enter a promo code." };
+    const matched = coupons.find((c) => c.code.toUpperCase() === cleanCode);
+    if (!matched || !matched.active) {
+      return { valid: false, message: "Invalid or expired promo code." };
+    }
+    if (matched.min_order && subtotal < matched.min_order) {
+      return { valid: false, message: `Minimum order of CI$${Number(matched.min_order).toFixed(2)} required for ${matched.code}.` };
+    }
+    let eligibleAmount = subtotal;
+    if (matched.vendor_id && matched.vendor_id !== "all") {
+      eligibleAmount = cartItems
+        .filter((ci) => ci.product?.vendor_id === matched.vendor_id)
+        .reduce((sum, ci) => sum + ci.product.price * ci.qty, 0);
+      if (eligibleAmount <= 0) {
+        return { valid: false, message: `Code ${matched.code} applies only to ${matched.vendor_name}.` };
+      }
+    }
+    const discountAmount = matched.discount_type === "percent"
+      ? Number(((eligibleAmount * matched.discount_value) / 100).toFixed(2))
+      : Math.min(eligibleAmount, Number(matched.discount_value) || 0);
+
+    return { valid: true, coupon: matched, discountAmount };
+  };
+
+  // In-Site Customer-to-Vendor Inquiry / Make an Offer Chat
+  const sendInquiry = (inquiryData) => {
+    const vendorObj = vendors.find((v) => v.id === inquiryData.vendorId);
+    const newInquiry = {
+      id: `INQ-${Date.now()}`,
+      product_id: inquiryData.productId,
+      product_title: inquiryData.productTitle,
+      product_price: inquiryData.productPrice,
+      vendor_id: inquiryData.vendorId,
+      vendor_name: inquiryData.vendorName || vendorObj?.store_name || "Cayman Vendor",
+      vendor_email: vendorObj?.email || "",
+      buyer_name: inquiryData.buyerName || customerDisplayName || "Shopper",
+      buyer_contact: inquiryData.buyerContact || customerPhoneSession || customerProfile?.email || "",
+      offer_price: inquiryData.offerPrice ? Number(inquiryData.offerPrice) : null,
+      status: "open",
+      email_notified: true,
+      created_at: new Date().toISOString(),
+      messages: [
+        {
+          id: `msg-${Date.now()}`,
+          sender: "customer",
+          sender_name: inquiryData.buyerName || customerDisplayName || "Shopper",
+          text: inquiryData.message,
+          offer_price: inquiryData.offerPrice ? Number(inquiryData.offerPrice) : null,
+          timestamp: new Date().toISOString()
+        }
+      ]
+    };
+    setInquiries((prev) => [newInquiry, ...prev]);
+    showToast(
+      `Message sent to ${newInquiry.vendor_name}! Email notification dispatched to ${vendorObj?.email || "merchant"}.`,
+      "success"
+    );
+    return newInquiry;
+  };
+
+  const replyToInquiry = (inquiryId, senderRole, text) => {
+    if (!text || !text.trim()) return;
+    setInquiries((prev) =>
+      prev.map((inq) => {
+        if (inq.id !== inquiryId) return inq;
+        return {
+          ...inq,
+          status: senderRole === "vendor" ? "replied" : "open",
+          messages: [
+            ...(inq.messages || []),
+            {
+              id: `msg-${Date.now()}`,
+              sender: senderRole,
+              sender_name: senderRole === "vendor" ? inq.vendor_name : inq.buyer_name,
+              text: text.trim(),
+              timestamp: new Date().toISOString()
+            }
+          ]
+        };
+      })
+    );
+    showToast(
+      senderRole === "vendor"
+        ? "Reply sent to customer!"
+        : "Follow-up sent! Vendor notified via email.",
+      "success"
+    );
+  };
+
+  // Customer Fraud / Price Mismatch Complaints
+  const submitComplaint = (complaintData) => {
+    const newComplaint = {
+      id: `CMP-${Math.floor(1000 + Math.random() * 9000)}`,
+      vendor_id: complaintData.vendorId,
+      vendor_name: complaintData.vendorName || "Cayman Store",
+      product_id: complaintData.productId || "",
+      product_title: complaintData.productTitle || "",
+      order_id: complaintData.orderId || "",
+      reporter_name: complaintData.reporterName || customerDisplayName || "Verified User",
+      reporter_contact: complaintData.reporterContact || customerPhoneSession || customerProfile?.email || "",
+      reason: complaintData.reason || "Price Mismatch / Misleading Listing",
+      details: complaintData.details || "",
+      status: "pending",
+      created_at: new Date().toISOString()
+    };
+    setComplaints((prev) => [newComplaint, ...prev]);
+    showToast(`Complaint #${newComplaint.id} submitted to SuperAdmin for immediate investigation.`, "warning");
+    return newComplaint;
+  };
+
+  const resolveComplaint = (complaintId, action = "resolved") => {
+    const target = complaints.find((c) => c.id === complaintId);
+    setComplaints((prev) =>
+      prev.map((c) =>
+        c.id === complaintId
+          ? { ...c, status: action, resolved_at: new Date().toISOString() }
+          : c
+      )
+    );
+    if (action === "blocked" && target?.vendor_id) {
+      blockVendor(target.vendor_id, `Blocked due to complaint #${complaintId}: ${target.reason}`);
+    } else {
+      showToast(`Complaint #${complaintId} marked as ${action}.`, "info");
+    }
+  };
+
   return (
     <MarketplaceContext.Provider
       value={{
@@ -1123,6 +1361,21 @@ export const MarketplaceProvider = ({ children }) => {
         themeMode,
         setThemeMode,
         isDarkMode,
+        showSpecialOffers,
+        toggleSpecialOffers,
+        coupons,
+        addCoupon,
+        toggleCoupon,
+        deleteCoupon,
+        validateCoupon,
+        inquiries,
+        sendInquiry,
+        replyToInquiry,
+        complaints,
+        submitComplaint,
+        resolveComplaint,
+        blockVendor,
+        unblockVendor,
         categories: CATEGORIES,
         ORDER_STATUSES,
         PAYMENT_STATUSES,

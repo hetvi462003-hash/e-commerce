@@ -15,25 +15,35 @@ import {
   Edit,
   Phone,
   Package,
-  Layers
+  Layers,
+  AlertTriangle,
+  Ban,
+  FileText,
+  Camera
 } from "lucide-react";
 
 export default function AdminVendors() {
   const {
     vendors,
     products = [],
+    complaints = [],
     toggleVendorVerification,
     registerVendor,
     approveVendor,
     rejectVendor,
+    resolveComplaint,
+    blockVendor,
+    unblockVendor,
     updateVendorProfile,
     showToast
   } = useMarketplace();
   const [isOnboardModalOpen, setIsOnboardModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingVendor, setEditingVendor] = useState(null);
+  const [previewDoc, setPreviewDoc] = useState(null);
 
   const pendingVendors = vendors.filter((v) => v.status === "pending_approval");
+  const pendingComplaints = complaints.filter((c) => c.status === "pending");
 
   const [formData, setFormData] = useState({
     store_name: "",
@@ -212,10 +222,61 @@ export default function AdminVendors() {
                   </div>
                   <div style={{ fontSize: "0.82rem", color: "#475569", marginTop: "0.25rem" }}>
                     Owner: <strong>{pv.owner_name}</strong> • Phone: {pv.phone} • Email: {pv.email}
+                    {pv.email_verified && (
+                      <span style={{ marginLeft: "0.45rem", color: "#15803D", fontWeight: 700, fontSize: "0.74rem" }}>
+                        (Email Verified)
+                      </span>
+                    )}
                   </div>
                   <div style={{ fontSize: "0.78rem", color: "#64748B", marginTop: "0.2rem" }}>
-                    Specialty: {pv.specialty} • Address: {pv.address}
+                    Registered Business: <strong>{pv.registered_business_name || pv.store_name}</strong> • Address: {pv.address}
                   </div>
+                  {(pv.storefront_photo || pv.business_license_copy) && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.5rem" }}>
+                      {pv.storefront_photo && (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDoc({ title: `${pv.store_name} — Storefront Photo`, url: pv.storefront_photo, name: pv.storefront_photo_name || "Storefront Photo" })}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.3rem",
+                            background: "#F0FDF4",
+                            border: "1px solid #BBF7D0",
+                            color: "#15803D",
+                            fontSize: "0.74rem",
+                            fontWeight: 700,
+                            padding: "0.25rem 0.6rem",
+                            borderRadius: "6px",
+                            cursor: "pointer"
+                          }}
+                        >
+                          <Camera size={12} /> View Storefront Photo
+                        </button>
+                      )}
+                      {pv.business_license_copy && (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDoc({ title: `${pv.store_name} — Trade & Business License`, url: pv.business_license_copy, name: pv.business_license_name || "Business License" })}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.3rem",
+                            background: "#EFF6FF",
+                            border: "1px solid #BFDBFE",
+                            color: "#1D4ED8",
+                            fontSize: "0.74rem",
+                            fontWeight: 700,
+                            padding: "0.25rem 0.6rem",
+                            borderRadius: "6px",
+                            cursor: "pointer"
+                          }}
+                        >
+                          <FileText size={12} /> View Business License
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ display: "flex", gap: "0.6rem" }}>
@@ -244,6 +305,119 @@ export default function AdminVendors() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Customer Fraud & Price Mismatch Complaints Queue */}
+      {complaints.length > 0 && (
+        <div
+          style={{
+            background: "rgba(239, 68, 68, 0.05)",
+            border: "1.5px solid #FCA5A5",
+            borderRadius: "16px",
+            padding: "1.25rem",
+            marginBottom: "1.5rem"
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.9rem" }}>
+            <h3 style={{ fontSize: "1.05rem", color: "#B91C1C", fontWeight: 800, display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <AlertTriangle size={18} />
+              Customer Fraud &amp; Compliance Reports ({pendingComplaints.length} Pending)
+            </h3>
+            <span style={{ fontSize: "0.78rem", color: "#991B1B", fontWeight: 700 }}>
+              Review customer reports and suspend non-compliant vendors
+            </span>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            {complaints.map((c) => {
+              const vendorObj = vendors.find((v) => v.id === c.vendor_id);
+              const isVendorBlocked = vendorObj?.status === "blocked";
+              return (
+                <div
+                  key={c.id}
+                  style={{
+                    background: "#FFFFFF",
+                    border: "1px solid #FECACA",
+                    borderRadius: "12px",
+                    padding: "0.95rem 1.15rem",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "0.85rem"
+                  }}
+                >
+                  <div style={{ maxWidth: "680px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <strong style={{ fontSize: "0.95rem", color: "#0F172A" }}>{c.vendor_name}</strong>
+                      <span style={{
+                        fontSize: "0.72rem",
+                        fontWeight: 800,
+                        padding: "0.15rem 0.55rem",
+                        borderRadius: "999px",
+                        background: c.status === "pending" ? "#FEF3C7" : c.status === "blocked" ? "#FEE2E2" : "#DCFCE7",
+                        color: c.status === "pending" ? "#B45309" : c.status === "blocked" ? "#B91C1C" : "#15803D"
+                      }}>
+                        {c.status.toUpperCase()}
+                      </span>
+                      <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#B91C1C" }}>
+                        • {c.reason}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: "0.82rem", color: "#334155", marginTop: "0.25rem" }}>
+                      {c.details}
+                    </div>
+                    <div style={{ fontSize: "0.75rem", color: "#64748B", marginTop: "0.25rem" }}>
+                      Product: <strong>{c.product_title || "General Store"}</strong> • Reported by: {c.reporter_name} ({c.reporter_contact}) • {new Date(c.created_at).toLocaleDateString()}
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    {!isVendorBlocked && c.status === "pending" && (
+                      <button
+                        type="button"
+                        onClick={() => resolveComplaint(c.id, "blocked")}
+                        style={{
+                          background: "#DC2626",
+                          color: "#FFFFFF",
+                          border: "none",
+                          padding: "0.45rem 0.85rem",
+                          borderRadius: "8px",
+                          fontSize: "0.78rem",
+                          fontWeight: 800,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "0.35rem"
+                        }}
+                      >
+                        <Ban size={14} /> Block Vendor
+                      </button>
+                    )}
+                    {c.status === "pending" && (
+                      <button
+                        type="button"
+                        onClick={() => resolveComplaint(c.id, "resolved")}
+                        style={{
+                          background: "#F8FAFC",
+                          color: "#334155",
+                          border: "1px solid #CBD5E1",
+                          padding: "0.45rem 0.85rem",
+                          borderRadius: "8px",
+                          fontSize: "0.78rem",
+                          fontWeight: 700,
+                          cursor: "pointer"
+                        }}
+                      >
+                        Mark Resolved
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -317,6 +491,10 @@ export default function AdminVendors() {
                       <span style={{ background: "#FEF3C7", color: "#B45309", padding: "0.25rem 0.65rem", borderRadius: "999px", fontSize: "0.75rem", fontWeight: 800, border: "1px solid #FCD34D" }}>
                         ⏳ Pending Approval
                       </span>
+                    ) : v.status === "blocked" ? (
+                      <span style={{ background: "#FEE2E2", color: "#B91C1C", padding: "0.25rem 0.65rem", borderRadius: "999px", fontSize: "0.75rem", fontWeight: 800, border: "1px solid #FECACA" }}>
+                        Blocked
+                      </span>
                     ) : v.status === "inactive" ? (
                       <span className="badge badge-out-stock">Inactive</span>
                     ) : (
@@ -384,6 +562,27 @@ export default function AdminVendors() {
                           ) : (
                             "Verify"
                           )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => v.status === "blocked" ? unblockVendor(v.id) : blockVendor(v.id, "Blocked by SuperAdmin")}
+                          style={{
+                            background: v.status === "blocked" ? "#DCFCE7" : "#FEF2F2",
+                            color: v.status === "blocked" ? "#15803D" : "#DC2626",
+                            border: `1px solid ${v.status === "blocked" ? "#BBF7D0" : "#FECACA"}`,
+                            padding: "0.35rem 0.7rem",
+                            fontSize: "0.78rem",
+                            borderRadius: "8px",
+                            cursor: "pointer",
+                            fontWeight: 700,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.3rem"
+                          }}
+                          title={v.status === "blocked" ? "Restore Vendor Store" : "Suspend / Block Vendor"}
+                        >
+                          <Ban size={13} /> {v.status === "blocked" ? "Unblock" : "Block"}
                         </button>
                       </div>
                     )}
@@ -934,6 +1133,7 @@ export default function AdminVendors() {
                     <option value="active">Active (Visible)</option>
                     <option value="inactive">Inactive (Hidden)</option>
                     <option value="pending_approval">Pending Approval</option>
+                    <option value="blocked">Blocked / Suspended</option>
                   </select>
                 </div>
               </div>
@@ -966,6 +1166,55 @@ export default function AdminVendors() {
                 Save Store Profile & Limit Changes
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Verification Document Preview Modal */}
+      {previewDoc && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(3, 7, 18, 0.8)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 4500,
+            padding: "1.25rem"
+          }}
+          onClick={() => setPreviewDoc(null)}
+        >
+          <div
+            style={{
+              background: "#FFFFFF",
+              borderRadius: "18px",
+              maxWidth: "640px",
+              width: "100%",
+              padding: "1.5rem",
+              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.35)"
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
+              <div>
+                <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "#0F172A" }}>{previewDoc.title}</h3>
+                <p style={{ fontSize: "0.78rem", color: "#64748B" }}>{previewDoc.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewDoc(null)}
+                style={{ border: "none", background: "#F1F5F9", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+              >
+                <X size={16} color="#0F172A" />
+              </button>
+            </div>
+            {previewDoc.url?.startsWith("data:application/pdf") ? (
+              <iframe src={previewDoc.url} title={previewDoc.title} style={{ width: "100%", height: "400px", border: "1px solid #E2E8F0", borderRadius: "10px" }} />
+            ) : (
+              <img src={previewDoc.url} alt={previewDoc.title} style={{ width: "100%", maxHeight: "420px", objectFit: "contain", borderRadius: "10px", background: "#F8FAFC" }} />
+            )}
           </div>
         </div>
       )}

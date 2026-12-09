@@ -65,7 +65,7 @@ export default function CartDrawer({ isOpen, onClose, onProceedCheckout, onViewC
             <div style={{ textAlign: "center", padding: "4rem 1rem", color: "#94A3B8" }}>
               <ShoppingBag size={54} strokeWidth={1} style={{ marginBottom: "1rem", color: "#CBD5E1" }} />
               <h4 style={{ color: "#475569", marginBottom: "0.5rem" }}>Your Bag is Empty</h4>
-              <p style={{ fontSize: "0.88rem" }}>Browse local Cayman stores and reserve items for store pickup or Cash on Delivery!</p>
+              <p style={{ fontSize: "0.88rem" }}>Browse local Cayman stores and add authentic island items to your bag!</p>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>

@@ -3,26 +3,35 @@ import { useMarketplace } from "../../context/MarketplaceContext";
 import ProductCard from "../../components/ProductCard";
 import {
   ShoppingBag,
-  Truck,
   ShieldCheck,
   Store,
-  MapPin,
-  Check,
   ChevronRight,
-  Share2,
-  Sparkles,
-  DollarSign,
   Star,
-  MessageCircle,
-  Clock,
+  MessageSquare,
   ArrowRight,
-  Heart,
   Plus,
-  Minus
+  Minus,
+  AlertTriangle,
+  X,
+  Send,
+  Tag
 } from "lucide-react";
 
 export default function ProductDetailPage({ product, setActiveTab, setSelectedVendor, setSelectedProduct }) {
-  const { products, vendors, reviews = [], formatPrice, addToCart, showToast } = useMarketplace();
+  const {
+    products,
+    vendors,
+    reviews = [],
+    addToCart,
+    showToast,
+    sendInquiry,
+    submitComplaint,
+    isCustomerLoggedIn,
+    customerDisplayName,
+    customerProfile,
+    customerPhoneSession,
+    openAuthModal
+  } = useMarketplace();
 
   const currentProd = product || products[0];
   const vendorObj = vendors.find((v) => v.id === currentProd.vendor_id);
@@ -32,7 +41,75 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
   const [qty, setQty] = useState(1);
   const [addedAnimation, setAddedAnimation] = useState(false);
 
+  // In-Site Message Seller / Make an Offer Modal
+  const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
+  const [inquiryBuyerName, setInquiryBuyerName] = useState(customerProfile?.name || "");
+  const [inquiryBuyerEmail, setInquiryBuyerEmail] = useState(customerProfile?.email || "");
+  const [inquiryMessage, setInquiryMessage] = useState("");
+  const [inquiryOfferPrice, setInquiryOfferPrice] = useState("");
+
+  // Customer Fraud / Price Mismatch Report Modal
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("Price Mismatch in Store");
+  const [reportDetails, setReportDetails] = useState("");
+
   const isOutOfStock = currentProd.stock_count <= 0;
+
+  const handleVisitStore = () => {
+    if (vendorObj && setSelectedVendor) {
+      setSelectedVendor(vendorObj);
+      setActiveTab("store-detail");
+    }
+  };
+
+  const handleSendInquirySubmit = (e) => {
+    e.preventDefault();
+    if (!inquiryMessage.trim()) {
+      showToast("Please enter your message or question for the seller.", "warning");
+      return;
+    }
+    sendInquiry({
+      productId: currentProd.id,
+      productTitle: currentProd.title,
+      productPrice: currentProd.price,
+      vendorId: currentProd.vendor_id,
+      vendorName: vendorObj?.store_name || currentProd.vendor_name,
+      buyerName: inquiryBuyerName.trim() || customerDisplayName || "Shopper",
+      buyerContact: inquiryBuyerEmail.trim() || customerPhoneSession || customerProfile?.email || "",
+      message: inquiryMessage.trim(),
+      offerPrice: inquiryOfferPrice ? Number(inquiryOfferPrice) : null
+    });
+    setIsInquiryModalOpen(false);
+    setInquiryMessage("");
+    setInquiryOfferPrice("");
+  };
+
+  const handleOpenReport = () => {
+    if (!isCustomerLoggedIn) {
+      showToast("Please sign in first to submit a verified vendor report.", "warning");
+      if (openAuthModal) openAuthModal("customer");
+      return;
+    }
+    setIsReportModalOpen(true);
+  };
+
+  const handleReportSubmit = (e) => {
+    e.preventDefault();
+    if (!reportDetails.trim()) {
+      showToast("Please describe what happened (e.g., price quoted in-store vs online).", "warning");
+      return;
+    }
+    submitComplaint({
+      vendorId: currentProd.vendor_id,
+      vendorName: vendorObj?.store_name || currentProd.vendor_name,
+      productId: currentProd.id,
+      productTitle: currentProd.title,
+      reason: reportReason,
+      details: reportDetails.trim()
+    });
+    setIsReportModalOpen(false);
+    setReportDetails("");
+  };
 
   const handleVariationSelect = (key, val) => {
     setSelectedVariations((prev) => ({ ...prev, [key]: val }));
@@ -49,15 +126,19 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
     setActiveTab("checkout");
   };
 
-  // Related products from same category or catalog
+  const blockedVendorIds = new Set(
+    vendors.filter((v) => v.status === "blocked" || v.status === "rejected").map((v) => v.id)
+  );
+
+  // Related products from same category or catalog (excluding blocked stores)
   const relatedProducts = products
-    .filter((p) => p.id !== currentProd.id && (p.category_id === currentProd.category_id || p.vendor_id === currentProd.vendor_id))
+    .filter((p) => p.id !== currentProd.id && !blockedVendorIds.has(p.vendor_id) && (p.category_id === currentProd.category_id || p.vendor_id === currentProd.vendor_id))
     .slice(0, 4);
 
   // Fallback if less than 4
   const displayRelated = relatedProducts.length >= 2 
     ? relatedProducts 
-    : products.filter((p) => p.id !== currentProd.id).slice(0, 4);
+    : products.filter((p) => p.id !== currentProd.id && !blockedVendorIds.has(p.vendor_id)).slice(0, 4);
 
   const imagesList = (currentProd.images && currentProd.images.length > 0)
     ? currentProd.images
@@ -80,7 +161,7 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
             onClick={() => setActiveTab("categories")}
             style={{ cursor: "pointer", color: "#0F172A", fontWeight: 600 }}
           >
-            Shop
+            Categories
           </span>
           <ChevronRight size={14} />
           <span style={{ color: "#64748B" }}>
@@ -205,6 +286,42 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
               </div>
             </div>
 
+            {/* Sold By Store Card (Clickable to Vendor Storefront) */}
+            <div
+              onClick={handleVisitStore}
+              style={{
+                background: "#F8FAFC",
+                border: "1.5px solid #E2E8F0",
+                borderRadius: "12px",
+                padding: "0.8rem 1rem",
+                marginBottom: "1.25rem",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.75rem",
+                cursor: vendorObj ? "pointer" : "default"
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#CCFBF1", display: "flex", alignItems: "center", justifyContent: "center", color: "#0D9488", flexShrink: 0 }}>
+                  <Store size={18} />
+                </div>
+                <div>
+                  <div style={{ fontSize: "0.72rem", color: "#64748B", fontWeight: 700, textTransform: "uppercase" }}>
+                    Sold By
+                  </div>
+                  <div style={{ fontSize: "0.94rem", fontWeight: 800, color: "#0F172A" }}>
+                    {vendorObj?.store_name || currentProd.vendor_name || "Verified Cayman Store"}
+                  </div>
+                </div>
+              </div>
+              {vendorObj && (
+                <span style={{ fontSize: "0.78rem", color: "#00A896", fontWeight: 800, display: "inline-flex", alignItems: "center", gap: "0.2rem" }}>
+                  Visit Store <ChevronRight size={14} />
+                </span>
+              )}
+            </div>
+
             {/* Price Box */}
             <div style={{
               background: "#F8FAFC",
@@ -223,23 +340,6 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
               </div>
               <div style={{ fontSize: "0.76rem", color: "#00A896", fontWeight: 700, marginTop: "0.25rem" }}>
                 0% Island Sales Tax • Tax-free local shopping in Cayman
-              </div>
-            </div>
-
-            {/* 🚚 Free Delivery Callout Banner (Matching EE345) */}
-            <div style={{
-              background: "#F0FDF4",
-              border: "1px solid #BBF7D0",
-              borderRadius: "10px",
-              padding: "0.85rem 1rem",
-              marginBottom: "1.5rem",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.65rem"
-            }}>
-              <Truck size={19} color="#16A34A" style={{ flexShrink: 0 }} />
-              <div style={{ fontSize: "0.82rem", color: "#166534", lineHeight: 1.4 }}>
-                <strong>Free island delivery on orders of CI$50.00 or more.</strong> Store pickup available across Grand Cayman.
               </div>
             </div>
 
@@ -375,7 +475,7 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
                 <span>{addedAnimation ? "Added to Cart!" : "Add to Cart"}</span>
               </button>
 
-              {/* Secondary: Buy Now (Dark button directly to checkout) */}
+              {/* Secondary: Buy Now */}
               <button
                 type="button"
                 disabled={isOutOfStock}
@@ -402,70 +502,255 @@ export default function ProductDetailPage({ product, setActiveTab, setSelectedVe
                 <ArrowRight size={16} />
               </button>
 
+              {/* Combined In-Site Chat / Offer CTA (Replaces WhatsApp inquiry & 1-Tap Reserve) */}
+              <button
+                type="button"
+                onClick={() => setIsInquiryModalOpen(true)}
+                style={{
+                  width: "100%",
+                  background: "#EA580C",
+                  color: "#FFFFFF",
+                  border: "none",
+                  borderRadius: "10px",
+                  padding: "0.85rem 1.25rem",
+                  fontSize: "0.92rem",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "0.5rem"
+                }}
+              >
+                <MessageSquare size={17} />
+                <span>Message Seller / Make an Offer</span>
+              </button>
+
             </div>
 
-            {/* WhatsApp Assistance Box */}
+            {/* Clean Quality Assurance + Customer Fraud Complaint Link */}
             <div style={{
-              background: "#F8FAFC",
-              border: "1px solid #E5E7EB",
-              borderRadius: "10px",
-              padding: "0.75rem 1rem",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              marginBottom: "1.75rem"
+              flexWrap: "wrap",
+              gap: "0.75rem",
+              borderTop: "1px solid #F1F5F9",
+              paddingTop: "1.1rem"
             }}>
-              <span style={{ fontSize: "0.82rem", color: "#475569", fontWeight: 600 }}>
-                Have questions about this item?
-              </span>
-              <a
-                href={`https://wa.me/13459492299?text=Hello%2C%20I%20have%20a%20question%20about%20${encodeURIComponent(currentProd.title)}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.8rem", color: "#475569", fontWeight: 600 }}>
+                <ShieldCheck size={16} color="#00A896" />
+                <span>100% Authentic Cayman Store Listing</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenReport}
                 style={{
-                  color: "#065F46",
-                  fontSize: "0.82rem",
+                  background: "none",
+                  border: "none",
+                  color: "#DC2626",
+                  fontSize: "0.78rem",
                   fontWeight: 700,
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "0.35rem",
-                  textDecoration: "none"
+                  gap: "0.3rem",
+                  cursor: "pointer",
+                  padding: "0.2rem 0"
                 }}
               >
-                <MessageCircle size={15} color="#25D366" />
-                <span>Chat on WhatsApp</span>
-              </a>
-            </div>
-
-            {/* 4 Feature Service Perks */}
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "0.85rem",
-              borderTop: "1px solid #F1F5F9",
-              paddingTop: "1.25rem"
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.78rem", color: "#475569" }}>
-                <ShieldCheck size={16} color="#00A896" />
-                <span>100% Quality Item</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.78rem", color: "#475569" }}>
-                <Truck size={16} color="#00A896" />
-                <span>Fast Local Delivery</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.78rem", color: "#475569" }}>
-                <Store size={16} color="#00A896" />
-                <span>Convenient Store Pickup</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.78rem", color: "#475569" }}>
-                <DollarSign size={16} color="#00A896" />
-                <span>Cash on Delivery or Card</span>
-              </div>
+                <AlertTriangle size={14} />
+                <span>Report Price Mismatch / Fraud</span>
+              </button>
             </div>
 
           </div>
 
         </div>
+
+        {/* 💬 IN-SITE MESSAGE SELLER / MAKE AN OFFER MODAL */}
+        {isInquiryModalOpen && (
+          <div
+            style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(15,23,42,0.7)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}
+            onClick={() => setIsInquiryModalOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{ background: "#FFFFFF", borderRadius: "20px", width: "100%", maxWidth: "480px", padding: "1.75rem", boxShadow: "0 25px 50px rgba(0,0,0,0.3)", position: "relative" }}
+            >
+              <button
+                type="button"
+                onClick={() => setIsInquiryModalOpen(false)}
+                style={{ position: "absolute", top: "14px", right: "14px", background: "#F1F5F9", border: "none", borderRadius: "50%", width: "32px", height: "32px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+              >
+                <X size={16} color="#475569" />
+              </button>
+
+              <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#EA580C", textTransform: "uppercase", marginBottom: "0.25rem" }}>
+                In-Platform Direct Inquiry
+              </div>
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0F172A", margin: "0 0 0.35rem 0" }}>
+                Message Seller / Make an Offer
+              </h3>
+              <p style={{ fontSize: "0.82rem", color: "#64748B", marginBottom: "1.15rem" }}>
+                To: <strong>{vendorObj?.store_name || currentProd.vendor_name}</strong> • Item: <strong>{currentProd.title}</strong>
+              </p>
+
+              <form onSubmit={handleSendInquirySubmit} style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem" }}>
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Sarah Lin"
+                    value={inquiryBuyerName}
+                    onChange={(e) => setInquiryBuyerName(e.target.value)}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.88rem" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem" }}>
+                    Your Email (for Seller Reply Alerts)
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="e.g. you@example.com"
+                    value={inquiryBuyerEmail}
+                    onChange={(e) => setInquiryBuyerEmail(e.target.value)}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.88rem" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem" }}>
+                    <Tag size={12} style={{ verticalAlign: "middle", marginRight: "4px" }} />
+                    Offer Price in CI$ (Optional — Leave blank for general inquiry)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    placeholder={`Listed price: CI$${Number(currentProd.price).toFixed(2)}`}
+                    value={inquiryOfferPrice}
+                    onChange={(e) => setInquiryOfferPrice(e.target.value)}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.88rem" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem" }}>
+                    Your Question / Message *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Ask about availability, authenticity, sizing, or send your offer..."
+                    value={inquiryMessage}
+                    onChange={(e) => setInquiryMessage(e.target.value)}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.88rem" }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  style={{
+                    background: "#EA580C",
+                    color: "#FFFFFF",
+                    border: "none",
+                    borderRadius: "10px",
+                    padding: "0.8rem",
+                    fontSize: "0.92rem",
+                    fontWeight: 800,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "0.45rem",
+                    cursor: "pointer"
+                  }}
+                >
+                  <Send size={16} /> Send Message to Seller
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* 🚨 CUSTOMER FRAUD / PRICE MISMATCH REPORT MODAL */}
+        {isReportModalOpen && (
+          <div
+            style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(15,23,42,0.7)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}
+            onClick={() => setIsReportModalOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{ background: "#FFFFFF", borderRadius: "20px", width: "100%", maxWidth: "460px", padding: "1.75rem", boxShadow: "0 25px 50px rgba(0,0,0,0.3)", position: "relative" }}
+            >
+              <button
+                type="button"
+                onClick={() => setIsReportModalOpen(false)}
+                style={{ position: "absolute", top: "14px", right: "14px", background: "#F1F5F9", border: "none", borderRadius: "50%", width: "32px", height: "32px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+              >
+                <X size={16} color="#475569" />
+              </button>
+
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", fontWeight: 800, color: "#DC2626", textTransform: "uppercase", marginBottom: "0.25rem" }}>
+                <AlertTriangle size={14} /> Marketplace Trust & Safety
+              </div>
+              <h3 style={{ fontSize: "1.2rem", fontWeight: 800, color: "#0F172A", margin: "0 0 0.35rem 0" }}>
+                Report Store / Fraud Issue
+              </h3>
+              <p style={{ fontSize: "0.82rem", color: "#64748B", marginBottom: "1.1rem" }}>
+                Reporting <strong>{vendorObj?.store_name || currentProd.vendor_name}</strong> for SuperAdmin investigation.
+              </p>
+
+              <form onSubmit={handleReportSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem" }}>
+                    Issue Reason *
+                  </label>
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.86rem", fontWeight: 600 }}
+                  >
+                    <option value="Price Mismatch in Store">Price Mismatch in Store (Higher price demanded)</option>
+                    <option value="Misleading or Fake Product">Misleading or Counterfeit Item</option>
+                    <option value="Item Not Available as Listed">Item Not Available / Bait Listing</option>
+                    <option value="Unprofessional Behavior">Unprofessional Merchant Behavior</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem" }}>
+                    Details of Incident *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="e.g., Listed at CI$120 online, but the store demanded CI$140 in person..."
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    style={{ width: "100%", padding: "0.65rem 0.85rem", borderRadius: "10px", border: "1px solid #CBD5E1", fontSize: "0.86rem" }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  style={{
+                    background: "#DC2626",
+                    color: "#FFFFFF",
+                    border: "none",
+                    borderRadius: "10px",
+                    padding: "0.8rem",
+                    fontSize: "0.9rem",
+                    fontWeight: 800,
+                    cursor: "pointer"
+                  }}
+                >
+                  Submit Fraud Report to SuperAdmin
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* 🌟 Related Products: "You May Also Like" (EE345 4-column layout) */}
         <div style={{ borderTop: "1px solid #E5E7EB", paddingTop: "3rem", marginBottom: "3rem" }}>

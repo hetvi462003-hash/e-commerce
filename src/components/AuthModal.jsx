@@ -14,7 +14,9 @@ import {
   MapPin,
   Phone,
   Building,
-  KeyRound
+  KeyRound,
+  Upload,
+  FileText
 } from "lucide-react";
 
 export default function AuthModal({ isOpen, onClose, defaultRole = "customer", setActiveTab }) {
@@ -60,6 +62,7 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
 
   // New Vendor Registration Fields
   const [regStoreName, setRegStoreName] = useState("");
+  const [regBusinessName, setRegBusinessName] = useState("");
   const [regOwnerName, setRegOwnerName] = useState("");
   const [regDistrict, setRegDistrict] = useState(CAYMAN_DISTRICTS[0] || "Georgetown");
   const [regAddress, setRegAddress] = useState("");
@@ -68,31 +71,52 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
 
-  // 📲 Compulsory WhatsApp OTP Verification States for Vendor Self-Registration
+  // Mandatory Business Verification Uploads (Client Requirement)
+  const [regStorefrontPhoto, setRegStorefrontPhoto] = useState("");
+  const [regStorefrontPhotoName, setRegStorefrontPhotoName] = useState("");
+  const [regLicenseCopy, setRegLicenseCopy] = useState("");
+  const [regLicenseName, setRegLicenseName] = useState("");
+
+  // Email OTP Verification States (Phase 1 zero-cost verification)
   const [otpSent, setOtpSent] = useState(false);
   const [generatedOtp, setGeneratedOtp] = useState("");
   const [enteredOtp, setEnteredOtp] = useState("");
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
 
-  const handleSendOtp = () => {
-    const cleanDigits = regPhone.replace(/\D/g, "");
-    if (!cleanDigits || cleanDigits.length < 7) {
-      showToast("Please enter a valid WhatsApp phone number (minimum 7 digits).", "warning");
+  const handleFileUpload = (file, setDataUrl, setFileName, label) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast(`${label} must be under 5MB.`, "warning");
       return;
     }
-    const code = Math.floor(1000 + Math.random() * 9000).toString();
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setDataUrl(typeof reader.result === "string" ? reader.result : "");
+      showToast(`Uploaded ${label}: ${file.name}`, "success");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSendEmailOtp = () => {
+    const cleanEmail = regEmail.trim();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      showToast("Please enter a valid Merchant Business Email first.", "warning");
+      return;
+    }
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedOtp(code);
     setOtpSent(true);
     setEnteredOtp("");
-    showToast(`📲 WhatsApp OTP: ${code} (Sent to ${regPhone})`, "info");
+    showToast(`Email OTP ${code} sent to ${cleanEmail}`, "info");
   };
 
-  const handleVerifyOtp = () => {
+  const handleVerifyEmailOtp = () => {
     if (enteredOtp.trim() === generatedOtp) {
-      setIsPhoneVerified(true);
-      showToast("✓ WhatsApp Number Verified Successfully!", "success");
+      setIsEmailVerified(true);
+      showToast("Business Email Verified Successfully!", "success");
     } else {
-      showToast("Invalid OTP code. Please enter the correct 4-digit code.", "warning");
+      showToast("Invalid Email OTP code. Please enter the correct 6-digit code.", "warning");
     }
   };
 
@@ -131,6 +155,11 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
       const expectedPassword = matchedVendor.password || "merchant123";
       if (password.trim() !== expectedPassword && password.trim() !== "merchant123") {
         showToast(`Incorrect merchant password for ${matchedVendor.store_name}. Please verify your credentials.`, "warning");
+        return;
+      }
+
+      if (matchedVendor.status === "blocked") {
+        showToast("This vendor account has been suspended by SuperAdmin due to a compliance review.", "warning");
         return;
       }
 
@@ -177,25 +206,50 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
     e.preventDefault();
 
     if (!regStoreName.trim()) {
-      showToast("Please enter your Store or Boutique Name.", "warning");
+      showToast("Please enter your Store / Boutique Display Name.", "warning");
       return;
     }
 
-    if (!isPhoneVerified) {
-      showToast("Compulsory: Please verify your Store WhatsApp Number with OTP before registering.", "warning");
+    if (!regBusinessName.trim()) {
+      showToast("Please enter your Registered Business Name.", "warning");
+      return;
+    }
+
+    if (!regPhone.trim()) {
+      showToast("Please enter your Store WhatsApp Number for direct order notifications.", "warning");
+      return;
+    }
+
+    if (!isEmailVerified) {
+      showToast("Compulsory: Please verify your Business Email with OTP before registering.", "warning");
+      return;
+    }
+
+    if (!regStorefrontPhoto) {
+      showToast("Please upload a photo of your physical storefront.", "warning");
+      return;
+    }
+
+    if (!regLicenseCopy) {
+      showToast("Please upload a copy of your Trade & Business License.", "warning");
       return;
     }
 
     const newVendor = registerVendor({
       store_name: regStoreName.trim(),
+      registered_business_name: regBusinessName.trim(),
       owner_name: regOwnerName.trim() || "Artisan Merchant",
       district: regDistrict,
       address: regAddress.trim() || `${regDistrict}, Grand Cayman`,
       specialty: regSpecialty.trim() || "Local Island Crafts & Goods",
       phone: regPhone.trim(),
       whatsapp_number: regPhone.trim(),
-      whatsapp_verified: true,
-      email: regEmail.trim() || `${regStoreName.toLowerCase().replace(/[^a-z0-9]/g, "")}@caymanmarketplace.ky`,
+      email_verified: true,
+      storefront_photo: regStorefrontPhoto,
+      storefront_photo_name: regStorefrontPhotoName,
+      business_license_copy: regLicenseCopy,
+      business_license_name: regLicenseName,
+      email: regEmail.trim(),
       password: regPassword.trim() || "merchant123",
       product_limit: 15
     });
@@ -377,11 +431,11 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
               🌴 <strong>Join Grand Cayman's Artisan Marketplace</strong>. Register your storefront, manage products, and receive direct WhatsApp customer orders.
             </div>
 
-            {/* Store Name & Owner Name */}
+            {/* Store Name & Registered Business Name */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
               <div>
                 <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
-                  Store / Boutique Name *
+                  Storefront Display Name *
                 </label>
                 <input
                   type="text"
@@ -403,14 +457,14 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
 
               <div>
                 <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
-                  Owner / Artisan Name *
+                  Registered Business Name *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Elena Ebanks"
-                  value={regOwnerName}
-                  onChange={(e) => setRegOwnerName(e.target.value)}
+                  placeholder="e.g. Cayman Treats Ltd."
+                  value={regBusinessName}
+                  onChange={(e) => setRegBusinessName(e.target.value)}
                   style={{
                     width: "100%",
                     background: "#050B14",
@@ -422,6 +476,29 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                   }}
                 />
               </div>
+            </div>
+
+            {/* Owner / Artisan Name */}
+            <div style={{ marginBottom: "1rem" }}>
+              <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
+                Owner / Authorised Contact Name *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Elena Ebanks"
+                value={regOwnerName}
+                onChange={(e) => setRegOwnerName(e.target.value)}
+                style={{
+                  width: "100%",
+                  background: "#050B14",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  color: "#FFFFFF",
+                  padding: "0.65rem 0.85rem",
+                  borderRadius: "10px",
+                  fontSize: "0.85rem"
+                }}
+              />
             </div>
 
             {/* District & Physical Store Address */}
@@ -497,33 +574,56 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
               />
             </div>
 
-            {/* Dedicated Store WhatsApp Number & Verification (Compulsory) */}
+            {/* Dedicated Store WhatsApp Number (For Direct Orders) */}
+            <div style={{ marginBottom: "1rem" }}>
+              <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
+                Store Dedicated WhatsApp Number * (Receives Customer Orders)
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="+1 (345) 949-XXXX"
+                value={regPhone}
+                onChange={(e) => setRegPhone(e.target.value)}
+                style={{
+                  width: "100%",
+                  background: "#050B14",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  color: "#FFFFFF",
+                  padding: "0.65rem 0.85rem",
+                  borderRadius: "10px",
+                  fontSize: "0.85rem"
+                }}
+              />
+            </div>
+
+            {/* Merchant Business Email & Email OTP Verification */}
             <div style={{ marginBottom: "1rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
                 <label style={{ fontSize: "0.78rem", color: "#CBD5E1", fontWeight: 700 }}>
-                  Store Dedicated WhatsApp Number * (Direct Orders)
+                  Business Email & Verification *
                 </label>
-                {isPhoneVerified && (
+                {isEmailVerified && (
                   <span style={{ fontSize: "0.72rem", color: "#10B981", fontWeight: 800, display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                    <CheckCircle2 size={13} /> WhatsApp Verified
+                    <CheckCircle2 size={13} /> Email Verified
                   </span>
                 )}
               </div>
 
               <div style={{ display: "flex", gap: "0.5rem" }}>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  placeholder="+1 (345) 949-XXXX or 919876543210"
-                  value={regPhone}
+                  placeholder="owner@islandcrafts.ky"
+                  value={regEmail}
                   onChange={(e) => {
-                    setRegPhone(e.target.value);
-                    if (isPhoneVerified) setIsPhoneVerified(false);
+                    setRegEmail(e.target.value);
+                    if (isEmailVerified) setIsEmailVerified(false);
                   }}
                   style={{
                     flex: 1,
-                    background: isPhoneVerified ? "rgba(16, 185, 129, 0.1)" : "#050B14",
-                    border: isPhoneVerified ? "1.5px solid #10B981" : "1px solid rgba(255, 255, 255, 0.15)",
+                    background: isEmailVerified ? "rgba(16, 185, 129, 0.1)" : "#050B14",
+                    border: isEmailVerified ? "1.5px solid #10B981" : "1px solid rgba(255, 255, 255, 0.15)",
                     color: "#FFFFFF",
                     padding: "0.65rem 0.85rem",
                     borderRadius: "10px",
@@ -531,10 +631,10 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                   }}
                 />
 
-                {!isPhoneVerified && (
+                {!isEmailVerified && (
                   <button
                     type="button"
-                    onClick={handleSendOtp}
+                    onClick={handleSendEmailOtp}
                     style={{
                       background: "#00E5C9",
                       color: "#051424",
@@ -544,19 +644,15 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                       fontSize: "0.78rem",
                       fontWeight: 800,
                       cursor: "pointer",
-                      whiteSpace: "nowrap",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.35rem"
+                      whiteSpace: "nowrap"
                     }}
                   >
-                    <span>{otpSent ? "Resend OTP" : "Verify WhatsApp"}</span>
+                    {otpSent ? "Resend OTP" : "Verify Email"}
                   </button>
                 )}
               </div>
 
-              {/* OTP Input Card when OTP is Sent */}
-              {otpSent && !isPhoneVerified && (
+              {otpSent && !isEmailVerified && (
                 <div style={{
                   marginTop: "0.65rem",
                   background: "rgba(0, 229, 201, 0.08)",
@@ -564,19 +660,19 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                   borderRadius: "10px",
                   padding: "0.75rem 0.85rem"
                 }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem", gap: "0.5rem", flexWrap: "wrap" }}>
                     <span style={{ fontSize: "0.74rem", color: "#94A3B8" }}>
-                      📲 Enter 4-digit code sent to WhatsApp:
+                      Enter 6-digit verification code sent to your email:
                     </span>
                     <span style={{ fontSize: "0.74rem", color: "#00E5C9", fontWeight: 800, background: "rgba(0, 229, 201, 0.15)", padding: "0.1rem 0.45rem", borderRadius: "4px" }}>
-                      Code: {generatedOtp}
+                      Demo OTP: {generatedOtp}
                     </span>
                   </div>
                   <div style={{ display: "flex", gap: "0.5rem" }}>
                     <input
                       type="text"
-                      maxLength={4}
-                      placeholder="e.g. 4829"
+                      maxLength={6}
+                      placeholder="6-digit OTP"
                       value={enteredOtp}
                       onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, ""))}
                       style={{
@@ -587,14 +683,14 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                         padding: "0.5rem 0.75rem",
                         borderRadius: "8px",
                         fontSize: "0.95rem",
-                        letterSpacing: "0.2em",
+                        letterSpacing: "0.18em",
                         fontWeight: 800,
                         textAlign: "center"
                       }}
                     />
                     <button
                       type="button"
-                      onClick={handleVerifyOtp}
+                      onClick={handleVerifyEmailOtp}
                       style={{
                         background: "#10B981",
                         color: "#FFFFFF",
@@ -613,27 +709,71 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
               )}
             </div>
 
-            {/* Merchant Business Email */}
-            <div style={{ marginBottom: "1rem" }}>
-              <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
-                Merchant Account Email *
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="owner@islandcrafts.ky"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
-                style={{
-                  width: "100%",
-                  background: "#050B14",
-                  border: "1px solid rgba(255, 255, 255, 0.15)",
-                  color: "#FFFFFF",
-                  padding: "0.65rem 0.85rem",
-                  borderRadius: "10px",
-                  fontSize: "0.85rem"
-                }}
-              />
+            {/* Physical Store Verification Documents */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", marginBottom: "1rem" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
+                  Storefront Photo *
+                </label>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    background: regStorefrontPhoto ? "rgba(16, 185, 129, 0.1)" : "#050B14",
+                    border: regStorefrontPhoto ? "1px solid #10B981" : "1px dashed rgba(255, 255, 255, 0.25)",
+                    color: regStorefrontPhoto ? "#10B981" : "#CBD5E1",
+                    padding: "0.65rem 0.75rem",
+                    borderRadius: "10px",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  <Upload size={15} />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {regStorefrontPhotoName || "Upload Photo (JPG/PNG)"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={(e) => handleFileUpload(e.target.files?.[0], setRegStorefrontPhoto, setRegStorefrontPhotoName, "Storefront Photo")}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", color: "#CBD5E1", marginBottom: "0.35rem", fontWeight: 700 }}>
+                  Trade & Business License *
+                </label>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    background: regLicenseCopy ? "rgba(16, 185, 129, 0.1)" : "#050B14",
+                    border: regLicenseCopy ? "1px solid #10B981" : "1px dashed rgba(255, 255, 255, 0.25)",
+                    color: regLicenseCopy ? "#10B981" : "#CBD5E1",
+                    padding: "0.65rem 0.75rem",
+                    borderRadius: "10px",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  <FileText size={15} />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {regLicenseName || "Upload License (PDF/IMG)"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    style={{ display: "none" }}
+                    onChange={(e) => handleFileUpload(e.target.files?.[0], setRegLicenseCopy, setRegLicenseName, "Trade & Business License")}
+                  />
+                </label>
+              </div>
             </div>
 
             {/* Set Merchant Account Password */}
@@ -672,11 +812,15 @@ export default function AuthModal({ isOpen, onClose, defaultRole = "customer", s
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "0.5rem",
-                opacity: isPhoneVerified ? 1 : 0.65,
-                cursor: isPhoneVerified ? "pointer" : "pointer"
+                opacity: isEmailVerified && regStorefrontPhoto && regLicenseCopy ? 1 : 0.7,
+                cursor: "pointer"
               }}
             >
-              <span>{isPhoneVerified ? "Register Store & Open Storefront" : "Verify WhatsApp to Complete Registration"}</span>
+              <span>
+                {isEmailVerified
+                  ? "Submit Application for Verification"
+                  : "Verify Business Email to Continue"}
+              </span>
               <ArrowRight size={18} />
             </button>
 

@@ -24,28 +24,27 @@ export default function CheckoutPage({ setActiveTab }) {
   const {
     cart,
     placeOrder,
-    formatPrice,
-    vendors,
+    validateCoupon,
     showToast,
     customerPhoneSession,
     customerProfile,
     isCustomerLoggedIn,
     customerDisplayName,
-    openAuthModal,
-    CENTRAL_MARKETPLACE_PHONE_DISPLAY
+    openAuthModal
   } = useMarketplace();
 
-  // Fulfillment Selection: 'Island Courier Delivery' or 'Store Pickup'
-  const [fulfillmentType, setFulfillmentType] = useState("Island Courier Delivery");
-
-  // Form Fields - Clean initial state (no hardcoded/stale "yash")
+  // Form Fields
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [district, setDistrict] = useState("Seven Mile Beach");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [specialNotes, setSpecialNotes] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cod"); // 'cod' | 'card'
+
+  // Coupon / Promo Code state
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null); // { coupon, discountAmount }
+  const [promoError, setPromoError] = useState("");
 
   // Post-submission WhatsApp Modal state
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -124,7 +123,21 @@ export default function CheckoutPage({ setActiveTab }) {
   }
 
   const grandTotalKYD = cart.reduce((acc, item) => acc + item.product.price * item.qty, 0);
-  const qualifiesForFreeDelivery = grandTotalKYD >= 50.0 || fulfillmentType === "Store Pickup";
+  const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
+  const finalTotalDue = Math.max(0, Number((grandTotalKYD - discountAmount).toFixed(2)));
+
+  const handleApplyPromo = () => {
+    setPromoError("");
+    if (!validateCoupon) return;
+    const res = validateCoupon(promoInput, grandTotalKYD, cart);
+    if (!res.valid) {
+      setPromoError(res.message);
+      setAppliedCoupon(null);
+      return;
+    }
+    setAppliedCoupon({ coupon: res.coupon, discountAmount: res.discountAmount });
+    showToast(`Promo code ${res.coupon.code} applied (-CI$${res.discountAmount.toFixed(2)})!`, "success");
+  };
 
   const handleSubmitOrder = (e) => {
     e.preventDefault();
@@ -146,27 +159,23 @@ export default function CheckoutPage({ setActiveTab }) {
       return;
     }
 
-    if (fulfillmentType === "Island Courier Delivery" && !deliveryAddress.trim()) {
-      showToast("Please enter your Grand Cayman delivery address or resort name.", "warning");
-      return;
-    }
-
-    // Cayman local 7-digit formatting
     const local7 = digitsOnly.slice(-7);
     const formattedPhone = `+1 (345) ${local7.slice(0, 3)}-${local7.slice(3)}`;
 
-    const fullAddress = fulfillmentType === "Island Courier Delivery"
+    const fullAddress = deliveryAddress.trim()
       ? `${deliveryAddress.trim()} (${district}, Grand Cayman)`
-      : `Store Pickup (${district})`;
+      : `${district}, Grand Cayman`;
 
     const createdOrders = placeOrder({
-      fulfillment_type: fulfillmentType,
-      type: fulfillmentType === "Island Courier Delivery" ? "COD" : "PICKUP",
+      fulfillment_type: "Store Pickup",
+      type: "PICKUP",
       customer_name: customerName.trim(),
       customer_phone: formattedPhone,
       country_code: "+1345",
       customer_email: customerEmail.trim(),
       delivery_address: fullAddress,
+      coupon_code: appliedCoupon?.coupon?.code || "",
+      discount_amount: discountAmount,
       special_notes: specialNotes.trim()
     });
 
@@ -252,8 +261,8 @@ export default function CheckoutPage({ setActiveTab }) {
                 <strong style={{ color: "#111827" }}>CI${confirmedOrder.total_amount.toFixed(2)}</strong>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                <span style={{ color: "#64748B" }}>Fulfillment:</span>
-                <strong style={{ color: "#00A896" }}>{confirmedOrder.fulfillment_type}</strong>
+                <span style={{ color: "#64748B" }}>Merchant Store:</span>
+                <strong style={{ color: "#00A896" }}>{confirmedOrder.vendor_name}</strong>
               </div>
               {confirmedOrder.vendor_phone && (
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
@@ -375,109 +384,13 @@ export default function CheckoutPage({ setActiveTab }) {
 
         <div className="responsive-checkout-grid">
           
-          {/* 📝 Left Column: Form Details */}
+          {/* 📝 Left Column: Streamlined Form Details (Delivery/Pickup & Payment Method boxes removed per client) */}
           <div>
-            
-            {/* 1. Fulfillment Preference */}
-            <div style={{ background: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "16px", padding: "1.5rem", marginBottom: "1.5rem", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.03)" }}>
-              <h2 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#0F172A", marginBottom: "1rem" }}>
-                1. Delivery or Pickup
-              </h2>
-
-              <div className="fulfillment-toggle-grid">
-                
-                {/* Courier Delivery */}
-                <div
-                  onClick={() => setFulfillmentType("Island Courier Delivery")}
-                  style={{
-                    background: fulfillmentType === "Island Courier Delivery" ? "#F0FDFA" : "#FFFFFF",
-                    border: fulfillmentType === "Island Courier Delivery" ? "2px solid #00A896" : "1.5px solid #E2E8F0",
-                    borderRadius: "14px",
-                    padding: "1.15rem",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                    position: "relative"
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.45rem" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
-                      <div style={{
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "8px",
-                        background: fulfillmentType === "Island Courier Delivery" ? "#CCFBF1" : "#F1F5F9",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center"
-                      }}>
-                        <Truck size={17} color={fulfillmentType === "Island Courier Delivery" ? "#00A896" : "#64748B"} />
-                      </div>
-                      <strong style={{ fontSize: "0.95rem", color: "#0F172A" }}>
-                        Island Delivery
-                      </strong>
-                    </div>
-                    {fulfillmentType === "Island Courier Delivery" && (
-                      <CheckCircle2 size={18} color="#00A896" />
-                    )}
-                  </div>
-                  <div style={{ fontSize: "0.8rem", color: "#64748B", lineHeight: 1.45, marginLeft: "2.55rem" }}>
-                    Dispatched across Grand Cayman (Condo, Hotel, Residence).
-                  </div>
-                  <div style={{ fontSize: "0.78rem", color: "#00A896", fontWeight: 800, marginTop: "0.6rem", marginLeft: "2.55rem" }}>
-                    FREE OVER CI$50.00
-                  </div>
-                </div>
-
-                {/* Store Pickup */}
-                <div
-                  onClick={() => setFulfillmentType("Store Pickup")}
-                  style={{
-                    background: fulfillmentType === "Store Pickup" ? "#F0FDFA" : "#FFFFFF",
-                    border: fulfillmentType === "Store Pickup" ? "2px solid #00A896" : "1.5px solid #E2E8F0",
-                    borderRadius: "14px",
-                    padding: "1.15rem",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                    position: "relative"
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.45rem" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
-                      <div style={{
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "8px",
-                        background: fulfillmentType === "Store Pickup" ? "#CCFBF1" : "#F1F5F9",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center"
-                      }}>
-                        <Store size={17} color={fulfillmentType === "Store Pickup" ? "#00A896" : "#64748B"} />
-                      </div>
-                      <strong style={{ fontSize: "0.95rem", color: "#0F172A" }}>
-                        Store Pickup
-                      </strong>
-                    </div>
-                    {fulfillmentType === "Store Pickup" && (
-                      <CheckCircle2 size={18} color="#00A896" />
-                    )}
-                  </div>
-                  <div style={{ fontSize: "0.8rem", color: "#64748B", lineHeight: 1.45, marginLeft: "2.55rem" }}>
-                    Ready for quick collection at local partner shops.
-                  </div>
-                  <div style={{ fontSize: "0.78rem", color: "#00A896", fontWeight: 800, marginTop: "0.6rem", marginLeft: "2.55rem" }}>
-                    ALWAYS FREE
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-            {/* 2. Customer Contact & Address */}
+            {/* Contact & Location Details */}
             <form onSubmit={handleSubmitOrder} style={{ background: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "16px", padding: "1.75rem", marginBottom: "1.5rem", boxShadow: "0 2px 8px rgba(0, 0, 0, 0.03)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem" }}>
                 <h2 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#0F172A", margin: 0 }}>
-                  2. Contact & Delivery Address
+                  Contact & Order Details
                 </h2>
                 {!isCustomerLoggedIn && (
                   <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "#DC2626", background: "#FEF2F2", border: "1px solid #FECACA", padding: "0.25rem 0.65rem", borderRadius: "999px" }}>
@@ -678,41 +591,38 @@ export default function CheckoutPage({ setActiveTab }) {
                   </select>
                 </div>
 
-                {/* Delivery Address (if Delivery selected) */}
-                {fulfillmentType === "Island Courier Delivery" && (
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.84rem", fontWeight: 700, color: "#334155", marginBottom: "0.4rem" }}>
-                      Street Address / Resort & Room # *
-                    </label>
-                    <textarea
-                      rows={2}
-                      required
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      placeholder="e.g. Westin Resort, Room 412, West Bay Road"
-                      style={{
-                        width: "100%",
-                        padding: "0.85rem 1rem",
-                        borderRadius: "10px",
-                        border: "1.5px solid #E2E8F0",
-                        fontSize: "0.92rem",
-                        resize: "vertical",
-                        color: "#0F172A"
-                      }}
-                    />
-                  </div>
-                )}
+                {/* Optional Address / Location Note */}
+                <div>
+                  <label style={{ display: "block", fontSize: "0.84rem", fontWeight: 700, color: "#334155", marginBottom: "0.4rem" }}>
+                    Location / Address Note (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="e.g. Westin Resort, Room 412, or preferred coordination note"
+                    style={{
+                      width: "100%",
+                      padding: "0.85rem 1rem",
+                      borderRadius: "10px",
+                      border: "1.5px solid #E2E8F0",
+                      fontSize: "0.92rem",
+                      resize: "vertical",
+                      color: "#0F172A"
+                    }}
+                  />
+                </div>
 
                 {/* Order Notes */}
                 <div>
                   <label style={{ display: "block", fontSize: "0.84rem", fontWeight: 700, color: "#334155", marginBottom: "0.4rem" }}>
-                    Order Notes / Delivery Instructions
+                    Order Notes / Questions for Seller
                   </label>
                   <input
                     type="text"
                     value={specialNotes}
                     onChange={(e) => setSpecialNotes(e.target.value)}
-                    placeholder="e.g. Leave with front desk, delivery between 2-4 PM"
+                    placeholder="e.g. Preferred time or product questions"
                     style={{
                       width: "100%",
                       padding: "0.85rem 1rem",
@@ -724,73 +634,6 @@ export default function CheckoutPage({ setActiveTab }) {
                   />
                 </div>
 
-              </div>
-
-              {/* 3. Payment Method */}
-              <div style={{ marginTop: "1.75rem", paddingTop: "1.5rem", borderTop: "1px solid #F1F5F9" }}>
-                <h2 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#0F172A", marginBottom: "1rem" }}>
-                  3. Payment Method
-                </h2>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                  <label style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.85rem",
-                    padding: "0.95rem 1.15rem",
-                    border: paymentMethod === "cod" ? "2px solid #00A896" : "1.5px solid #E2E8F0",
-                    borderRadius: "12px",
-                    background: paymentMethod === "cod" ? "#F0FDFA" : "#FFFFFF",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease"
-                  }}>
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cod"
-                      checked={paymentMethod === "cod"}
-                      onChange={() => setPaymentMethod("cod")}
-                      style={{ width: "18px", height: "18px", margin: 0, accentColor: "#00A896", cursor: "pointer", flexShrink: 0 }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ fontSize: "0.92rem", color: "#0F172A", display: "block" }}>
-                        Cash on Delivery (COD) / Cash on Pickup
-                      </strong>
-                      <span style={{ fontSize: "0.78rem", color: "#64748B" }}>
-                        Pay in cash upon receiving your order on Grand Cayman (KYD or USD accepted).
-                      </span>
-                    </div>
-                  </label>
-
-                  <label style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.85rem",
-                    padding: "0.95rem 1.15rem",
-                    border: paymentMethod === "card" ? "2px solid #00A896" : "1.5px solid #E2E8F0",
-                    borderRadius: "12px",
-                    background: paymentMethod === "card" ? "#F0FDFA" : "#FFFFFF",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease"
-                  }}>
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="card"
-                      checked={paymentMethod === "card"}
-                      onChange={() => setPaymentMethod("card")}
-                      style={{ width: "18px", height: "18px", margin: 0, accentColor: "#00A896", cursor: "pointer", flexShrink: 0 }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <strong style={{ fontSize: "0.92rem", color: "#0F172A", display: "block" }}>
-                        Credit / Debit Card on Delivery
-                      </strong>
-                      <span style={{ fontSize: "0.78rem", color: "#64748B" }}>
-                        Visa, Mastercard, Amex accepted via courier's mobile POS terminal.
-                      </span>
-                    </div>
-                  </label>
-                </div>
               </div>
 
               {/* Submit CTA */}
@@ -871,16 +714,67 @@ export default function CheckoutPage({ setActiveTab }) {
                 ))}
               </div>
 
-              {/* Free Delivery Bar */}
-              <div style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: "10px", padding: "0.75rem 0.85rem", marginBottom: "1.25rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.78rem", fontWeight: 700, color: "#166534" }}>
-                  <Truck size={15} color="#16A34A" />
-                  <span>
-                    {qualifiesForFreeDelivery
-                      ? "Your order qualifies for free delivery"
-                      : `Add CI$${(50 - grandTotalKYD).toFixed(2)} more for free delivery`}
-                  </span>
-                </div>
+              {/* Promo / Coupon Code Input */}
+              <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: "12px", padding: "0.85rem", marginBottom: "1.25rem" }}>
+                <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 800, color: "#334155", marginBottom: "0.45rem" }}>
+                  Have a Promo / Coupon Code?
+                </label>
+                {appliedCoupon ? (
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#ECFDF5", border: "1px solid #A7F3D0", padding: "0.5rem 0.75rem", borderRadius: "8px" }}>
+                    <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "#065F46" }}>
+                      ✓ {appliedCoupon.coupon.code} (-CI${appliedCoupon.discountAmount.toFixed(2)})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedCoupon(null);
+                        setPromoInput("");
+                      }}
+                      style={{ background: "none", border: "none", color: "#DC2626", fontSize: "0.76rem", fontWeight: 700, cursor: "pointer" }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", gap: "0.45rem" }}>
+                    <input
+                      type="text"
+                      placeholder="e.g. CAYMAN10"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                      style={{
+                        flex: 1,
+                        padding: "0.5rem 0.75rem",
+                        borderRadius: "8px",
+                        border: "1px solid #CBD5E1",
+                        fontSize: "0.84rem",
+                        fontWeight: 700,
+                        textTransform: "uppercase"
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyPromo}
+                      style={{
+                        background: "#0F172A",
+                        color: "#FFFFFF",
+                        border: "none",
+                        borderRadius: "8px",
+                        padding: "0.5rem 0.9rem",
+                        fontSize: "0.8rem",
+                        fontWeight: 700,
+                        cursor: "pointer"
+                      }}
+                    >
+                      Apply
+                    </button>
+                  </div>
+                )}
+                {promoError && (
+                  <div style={{ fontSize: "0.75rem", color: "#DC2626", fontWeight: 600, marginTop: "0.35rem" }}>
+                    {promoError}
+                  </div>
+                )}
               </div>
 
               {/* Totals */}
@@ -889,17 +783,19 @@ export default function CheckoutPage({ setActiveTab }) {
                   <span>Subtotal</span>
                   <span style={{ fontWeight: 700, color: "#111827" }}>CI${grandTotalKYD.toFixed(2)}</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>Delivery</span>
-                  <span style={{ color: "#16A34A", fontWeight: 700 }}>{qualifiesForFreeDelivery ? "FREE" : "CI$5.00"}</span>
-                </div>
+                {discountAmount > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "#16A34A", fontWeight: 700 }}>
+                    <span>Promo Discount ({appliedCoupon?.coupon?.code})</span>
+                    <span>-CI${discountAmount.toFixed(2)}</span>
+                  </div>
+                )}
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Cayman Sales Tax</span>
                   <span style={{ color: "#00A896", fontWeight: 700 }}>0% (Tax-Free)</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: "1.15rem", fontWeight: 900, color: "#111827", paddingTop: "0.75rem", borderTop: "1px solid #E5E7EB" }}>
                   <span>Total Due</span>
-                  <span>CI${grandTotalKYD.toFixed(2)}</span>
+                  <span>CI${finalTotalDue.toFixed(2)}</span>
                 </div>
               </div>
 
