@@ -112,127 +112,68 @@ export default function AdminReviews() {
   };
 
   return (
-    <div style={{ background: "#F8FAFC", minHeight: "100vh", color: "#0F172A", paddingBottom: "5rem" }}>
-      {/* 1. Header Command Banner */}
-      <div
-        style={{
-          background: "linear-gradient(135deg, #0A1C36 0%, #172554 100%)",
-          borderBottom: "1px solid rgba(245, 158, 11, 0.25)",
-          padding: "2.75rem 1.5rem 2.25rem",
-          position: "relative",
-          overflow: "hidden"
-        }}
-      >
-        <div style={{ position: "absolute", top: "-40px", right: "10%", width: "320px", height: "320px", background: "radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%)", pointerEvents: "none" }} />
+    <div style={{ background: "#FAFBFD", minHeight: "100vh", color: "#0F172A", paddingBottom: "4rem" }}>
+      <div className="container" style={{ maxWidth: "1200px", padding: "2rem 1.25rem" }}>
 
-        <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "rgba(245, 158, 11, 0.15)", border: "1px solid rgba(245, 158, 11, 0.4)", padding: "0.35rem 0.85rem", borderRadius: "999px", color: "#FBBF24", fontSize: "0.8rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "1rem" }}>
-            <ShieldCheck size={16} /> SuperAdmin Trust & Safety
+        {/* 1. CLEAN LIGHT HEADER */}
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
+          <div>
+            <h1 style={{ fontSize: "1.65rem", fontWeight: 800, color: "#0F172A", margin: 0, letterSpacing: "-0.02em" }}>
+              Customer Reviews
+            </h1>
+            <p style={{ color: "#64748B", fontSize: "0.88rem", margin: "0.25rem 0 0" }}>
+              Moderate verified buyer reviews, edit details, or resolve flagged reports.
+            </p>
           </div>
 
-          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "1.5rem" }}>
-            <div>
-              <h1 style={{ fontFamily: "Playfair Display, serif", fontSize: "2.4rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "0.4rem" }}>
-                Customer Reviews & Rating Oversight
-              </h1>
-              <p style={{ color: "#94A3B8", fontSize: "1rem", maxWidth: "680px", margin: 0 }}>
-                Platform-wide moderation of verified customer feedback, dispute resolution for reported reviews, and automated credibility scoring.
-              </p>
+          <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+            <div style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", padding: "0.5rem 0.9rem", borderRadius: "12px", fontSize: "0.82rem", color: "#475569", fontWeight: 700 }}>
+              Total: <strong style={{ color: "#0F172A" }}>{totalReviews}</strong>
             </div>
-
+            <div style={{ background: "#FFFBEB", border: "1px solid #FDE68A", padding: "0.5rem 0.9rem", borderRadius: "12px", fontSize: "0.82rem", color: "#B45309", fontWeight: 700 }}>
+              Avg Rating: <strong>{avgRating} ★</strong>
+            </div>
+            <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", padding: "0.5rem 0.9rem", borderRadius: "12px", fontSize: "0.82rem", color: "#1D4ED8", fontWeight: 700 }}>
+              Reply Rate: <strong>{responseRate}%</strong>
+            </div>
             {flaggedCount > 0 && (
-              <div
+              <button
+                type="button"
                 onClick={() => setRatingFilter("flagged")}
                 style={{
                   background: "#FEF2F2",
-                  border: "1.5px solid #FCA5A5",
-                  padding: "0.85rem 1.25rem",
-                  borderRadius: "16px",
+                  border: "1px solid #FECACA",
+                  padding: "0.5rem 0.9rem",
+                  borderRadius: "12px",
+                  fontSize: "0.82rem",
+                  color: "#B91C1C",
+                  fontWeight: 800,
+                  cursor: "pointer",
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "0.75rem",
-                  cursor: "pointer",
-                  boxShadow: "0 4px 15px rgba(239, 68, 68, 0.1)"
+                  gap: "0.35rem"
                 }}
               >
-                <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#DC2626", display: "flex", alignItems: "center", justifyContent: "center", color: "#FFFFFF" }}>
-                  <AlertTriangle size={20} />
-                </div>
-                <div>
-                  <div style={{ fontSize: "0.76rem", color: "#B91C1C", fontWeight: 700, textTransform: "uppercase" }}>Action Required</div>
-                  <div style={{ fontSize: "1rem", fontWeight: 800, color: "#991B1B" }}>{flaggedCount} Flagged by Merchants</div>
-                </div>
-              </div>
+                <AlertTriangle size={14} /> {flaggedCount} Flagged
+              </button>
             )}
           </div>
         </div>
-      </div>
 
-      <div className="container" style={{ paddingTop: "2rem" }}>
-        
-        {/* 2. Metrics Strip */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1.25rem", marginBottom: "2rem" }}>
-          
-          <div style={{ background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: "18px", padding: "1.25rem 1.5rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-              <span style={{ fontSize: "0.82rem", color: "#64748B", fontWeight: 700 }}>TOTAL REVIEWS</span>
-              <div style={{ background: "#F0FDFA", width: "34px", height: "34px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid #CCFBF1" }}>
-                <MessageSquare size={17} color="#0D9488" />
-              </div>
-            </div>
-            <div style={{ fontSize: "2rem", fontWeight: 900, color: "#0F172A" }}>{totalReviews}</div>
-            <div style={{ fontSize: "0.78rem", color: "#166534", marginTop: "0.25rem", fontWeight: 600 }}>100% Verified Buyer Orders</div>
-          </div>
-
-          <div style={{ background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: "18px", padding: "1.25rem 1.5rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-              <span style={{ fontSize: "0.82rem", color: "#64748B", fontWeight: 700 }}>PLATFORM AVERAGE</span>
-              <div style={{ background: "#FFFBEB", width: "34px", height: "34px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid #FEF3C7" }}>
-                <Star size={17} color="#D97706" fill="#D97706" />
-              </div>
-            </div>
-            <div style={{ fontSize: "2rem", fontWeight: 900, color: "#B45309" }}>{avgRating} <span style={{ fontSize: "1rem", color: "#64748B" }}>/ 5.0</span></div>
-            <div style={{ fontSize: "0.78rem", color: "#64748B", marginTop: "0.25rem" }}>Grand Cayman Island Quality</div>
-          </div>
-
-          <div style={{ background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: "18px", padding: "1.25rem 1.5rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-              <span style={{ fontSize: "0.82rem", color: "#64748B", fontWeight: 700 }}>DISPUTES / FLAGGED</span>
-              <div style={{ background: flaggedCount > 0 ? "#FEF2F2" : "#F0FDF4", width: "34px", height: "34px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${flaggedCount > 0 ? "#FECACA" : "#BBF7D0"}` }}>
-                <AlertTriangle size={17} color={flaggedCount > 0 ? "#DC2626" : "#166534"} />
-              </div>
-            </div>
-            <div style={{ fontSize: "2rem", fontWeight: 900, color: flaggedCount > 0 ? "#DC2626" : "#166534" }}>{flaggedCount}</div>
-            <div style={{ fontSize: "0.78rem", color: "#64748B", marginTop: "0.25rem" }}>Merchant spam / fake alerts</div>
-          </div>
-
-          <div style={{ background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: "18px", padding: "1.25rem 1.5rem", boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-              <span style={{ fontSize: "0.82rem", color: "#64748B", fontWeight: 700 }}>MERCHANT REPLY RATE</span>
-              <div style={{ background: "#F0F9FF", width: "34px", height: "34px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid #BAE6FD" }}>
-                <Sparkles size={17} color="#0284C7" />
-              </div>
-            </div>
-            <div style={{ fontSize: "2rem", fontWeight: 900, color: "#0284C7" }}>{responseRate}%</div>
-            <div style={{ fontSize: "0.78rem", color: "#64748B", marginTop: "0.25rem" }}>{repliedCount} official vendor replies</div>
-          </div>
-
-        </div>
-
-        {/* 3. Search & Control Bar */}
+        {/* 2. Search & Control Bar */}
         <div
           style={{
             background: "#FFFFFF",
-            border: "1.5px solid #E2E8F0",
-            borderRadius: "20px",
-            padding: "1.25rem 1.5rem",
+            border: "1px solid rgba(15, 23, 42, 0.06)",
+            borderRadius: "16px",
+            padding: "1rem 1.15rem",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            gap: "1rem",
-            marginBottom: "2rem",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.03)"
+            gap: "0.85rem",
+            marginBottom: "1.5rem",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.02)"
           }}
         >
           {/* Search box */}
@@ -365,16 +306,16 @@ export default function AdminReviews() {
                   key={rev.id}
                   style={{
                     background: "#FFFFFF",
-                    border: rev.is_flagged ? "1.5px solid #FCA5A5" : "1.5px solid #E2E8F0",
-                    borderRadius: "20px",
-                    padding: "1.75rem",
+                    border: rev.is_flagged ? "1.5px solid #FCA5A5" : "1px solid rgba(15, 23, 42, 0.08)",
+                    borderRadius: "16px",
+                    padding: "1.25rem 1.4rem",
                     transition: "all 0.2s ease",
                     position: "relative",
-                    boxShadow: rev.is_flagged ? "0 8px 30px rgba(239, 68, 68, 0.08)" : "0 2px 8px rgba(0,0,0,0.03)"
+                    boxShadow: rev.is_flagged ? "0 6px 20px rgba(239, 68, 68, 0.08)" : "0 2px 6px rgba(0,0,0,0.02)"
                   }}
                 >
                   {/* Top Header Row */}
-                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "1rem" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "0.85rem", marginBottom: "0.85rem" }}>
                     
                     {/* Left: Author + Badges */}
                     <div>
